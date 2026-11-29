@@ -1,0 +1,330 @@
+:root {
+    --bedly-navy: #182442;
+    --bedly-navy-light: #253661;
+    --bedly-coral: #E85545;       /* Ubah ke #007FAF jika ingin biru ala Trivago */
+    --bedly-coral-hover: #d14435; /* Ubah ke #00668F jika tombol diubah ke biru */
+    --bedly-green: #008234;       /* Hijau khas badge rating & deal Trivago */
+    --bedly-green-bg: #F1FAF4;
+    --bedly-green-border: #C8EBD4;
+    --bedly-bg: #F3F4F5;
+    --bedly-border: #DFE3E8;
+}
+
+html {
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+}
+
+html, body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bedly-bg);
+    color: #0A1121;
+}
+
+body {
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+/* Navbar Minimalis Bersih & Tinggi Terkunci */
+.navbar-bedly {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--bedly-border);
+    min-height: 66px;
+}
+.navbar-bedly .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.92rem;
+    padding: 0.45rem 0.75rem;
+    color: #4B5563;
+    border-radius: 8px;
+}
+.navbar-bedly .nav-link:hover {
+    color: #0A1121;
+    background-color: #F3F4F6;
+}
+.navbar-bedly .nav-link.active {
+    color: #0A1121;
+    font-weight: 700;
+}
+
+.brand-logo {
+    font-weight: 800;
+    font-size: 1.7rem;
+    letter-spacing: -0.8px;
+    color: var(--bedly-navy) !important;
+    text-decoration: none;
+}
+.brand-dot {
+    color: var(--bedly-coral);
+}
+
+/* Tombol Utama */
+.btn-coral {
+    background-color: var(--bedly-coral);
+    border-color: var(--bedly-coral);
+    color: #ffffff;
+    font-weight: 700;
+}
+.btn-coral:hover, .btn-coral:focus {
+    background-color: var(--bedly-coral-hover);
+    border-color: var(--bedly-coral-hover);
+    color: #ffffff;
+}
+.btn-navy {
+    background-color: var(--bedly-navy);
+    border-color: var(--bedly-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+.btn-navy:hover {
+    background-color: var(--bedly-navy-light);
+    color: #ffffff;
+}
+.btn-deal {
+    background-color: var(--bedly-green);
+    border-color: var(--bedly-green);
+    color: #ffffff;
+    font-weight: 700;
+}
+.btn-deal:hover {
+    background-color: #006829;
+    border-color: #006829;
+    color: #ffffff;
+}
+
+/* Hero Putih Bersih ala Trivago */
+.trivago-hero {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--bedly-border);
+}
+
+/* Kotak Search Bar Terpadu dengan Shadow Halus */
+.trivago-search-bar {
+    background: #ffffff;
+    border: 1px solid #D3D8DF;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(10, 17, 33, 0.10);
+}
+.search-segment {
+    padding: 0.65rem 1rem;
+}
+.search-segment label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #6B7280;
+    display: block;
+    margin-bottom: 2px;
+}
+.search-segment .form-control,
+.search-segment .form-select {
+    border: 0;
+    padding: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #0A1121;
+    background-color: transparent;
+    box-shadow: none !important;
+}
+
+@media (min-width: 992px) {
+    .search-divider {
+        border-right: 1px solid #E5E7EB;
+    }
+}
+@media (max-width: 991.98px) {
+    .search-divider {
+        border-bottom: 1px solid #E5E7EB;
+    }
+}
+
+/* Bar Partner Situs Perbandingan */
+.partner-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1.25rem;
+    align-items: center;
+    scrollbar-width: none;
+}
+.partner-strip::-webkit-scrollbar {
+    display: none;
+}
+.partner-item {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #7A828E;
+    white-space: nowrap;
+    letter-spacing: -0.2px;
+}
+.partner-logo-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    flex-shrink: 0;
+}
+.partner-logo-img {
+    max-height: 24px;
+    max-width: 110px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.partner-logo-img:hover {
+    transform: translateY(-1px);
+}
+.partner-logo-placeholder {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 30px;
+    padding: 0 0.7rem;
+    border: 1px dashed #CBD2D9;
+    border-radius: 8px;
+    background: #F9FAFB;
+    color: #6B7280;
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* Filter Bar Sticky Berbentuk Pil */
+.filter-bar-sticky {
+    background: #ffffff;
+    border-bottom: 1px solid var(--bedly-border);
+    position: sticky;
+    top: 66px;
+    z-index: 100;
+}
+.filter-scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+.filter-scroll::-webkit-scrollbar {
+    display: none;
+}
+.filter-pill {
+    border-radius: 50px;
+    border: 1px solid #CBD2D9;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background-color: #ffffff;
+    color: #1F2937;
+    padding: 0.38rem 0.9rem;
+    white-space: nowrap;
+}
+.filter-pill:hover {
+    border-color: var(--bedly-navy);
+    background-color: #F8FAFC;
+}
+
+/* Kartu Perbandingan Hotel ala Trivago */
+.trivago-card {
+    background: #ffffff;
+    border: 1px solid var(--bedly-border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+.trivago-card:hover {
+    box-shadow: 0 8px 22px rgba(10, 17, 33, 0.09);
+}
+.hotel-img-wrap {
+    position: relative;
+    height: 100%;
+    min-height: 225px;
+    overflow: hidden;
+}
+.hotel-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.rating-pill {
+    background-color: var(--bedly-green);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 6px;
+}
+
+/* Kotak Deal Utama Khas Trivago */
+.trivago-deal-box {
+    background-color: var(--bedly-green-bg);
+    border: 1px solid var(--bedly-green-border);
+    border-radius: 10px;
+    padding: 0.9rem;
+}
+.price-strike {
+    text-decoration: line-through;
+    color: #7A828E;
+    font-size: 0.82rem;
+}
+.price-main {
+    color: #0A1121;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.4px;
+}
+.mini-compare-box {
+    background: #F8F9FA;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.78rem;
+}
+
+/* Penyesuaian Mobile (< 768px) */
+@media (max-width: 767.98px) {
+    .hotel-img-wrap {
+        height: 195px;
+        min-height: 195px;
+    }
+    .filter-bar-sticky {
+        top: 66px;
+    }
+    .price-main {
+        font-size: 1.25rem;
+    }
+}
+
+main {
+    flex: 1;
+}
+
+/* ── Fix: Mencegah halaman geser saat modal (e-voucher) terbuka ── */
+body.modal-open {
+    overflow: hidden;           /* cegah scroll di belakang modal */
+    padding-right: 0 !important;
+}
+
+.modal {
+    padding-right: 0 !important;
+}
+
+.modal-backdrop {
+    width: 100% !important;
+}
+
+.navbar-bedly {
+    padding-right: 0 !important;
+}

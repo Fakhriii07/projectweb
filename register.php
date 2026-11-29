@@ -1,0 +1,119 @@
+<?php
+require_once 'koneksi.php';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
+    $_SESSION['lang'] =$_GET['lang'];
+}
+$lang =$_SESSION['lang'] ?? 'id';
+
+if (isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit;
+}
+
+$t = [
+    'page_title'  => $lang === 'en' ? 'Sign up – bedly.' : 'Daftar Akun – bedly.',
+    'heading'     => $lang === 'en' ? 'Create a New Account' : 'Buat Akun Baru',
+    'subheading'  => $lang === 'en' ? 'Sign up for free to unlock member-only hotel deals.' : 'Daftar gratis untuk menikmati penawaran khusus member.',
+    'name_lbl'    => $lang === 'en' ? 'Full Name' : 'Nama Lengkap',
+    'name_ph'     => $lang === 'en' ? 'Enter your full name' : 'Masukkan nama lengkap',
+    'email_lbl'   => $lang === 'en' ? 'Email Address' : 'Alamat Email',
+    'email_ph'    => $lang === 'en' ? 'name@email.com' : 'nama@email.com',
+    'pass_lbl'    => $lang === 'en' ? 'Password' : 'Kata Sandi',
+    'pass_ph'     => $lang === 'en' ? 'Minimum 4 characters' : 'Minimal 4 karakter',
+    'submit_btn'  => $lang === 'en' ? 'Sign up' : 'Daftar Sekarang',
+    'has_account' => $lang === 'en' ? 'Already have an account?' : 'Sudah punya akun?',
+    'login_lnk'   => $lang === 'en' ? 'Log in' : 'Masuk',
+    'err_fields'  => $lang === 'en' ? 'Please fill in your name, valid email, and password (min. 4 characters).' : 'Isi nama lengkap, email valid, dan kata sandi minimal 4 karakter.',
+    'err_exists'  => $lang === 'en' ? 'This email is already registered. Please log in.' : 'Email sudah terdaftar. Silakan langsung masuk.',
+    'err_failed'  => $lang === 'en' ? 'Registration failed. Please try again.' : 'Gagal mendaftar. Silakan coba lagi.',
+];
+
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama     = trim($_POST['nama'] ?? '');
+    $email    = trim($_POST['email'] ?? '');
+    $password =$_POST['password'] ?? '';
+
+    if ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 4) {
+        $error =$t['err_fields'];
+    } else {
+        $cek = mysqli_prepare($koneksi, "SELECT id FROM users WHERE email = ? LIMIT 1");
+        mysqli_stmt_bind_param($cek, 's',$email);
+        mysqli_stmt_execute($cek);
+
+        if (mysqli_fetch_assoc(mysqli_stmt_get_result($cek))) {
+            $error =$t['err_exists'];
+        } else {
+            $hash = password_hash($password, PASSWORD_DEFAULT);
+            $ins  = mysqli_prepare($koneksi, "INSERT INTO users (nama, email, password) VALUES (?, ?, ?)");
+            mysqli_stmt_bind_param($ins, 'sss',$nama, $email,$hash);
+
+            if (mysqli_stmt_execute($ins)) {
+                $_SESSION['user_id']   = (int)mysqli_insert_id($koneksi);
+                $_SESSION['user_nama'] =$nama;
+                $_SESSION['user_role'] = 'user';
+                header('Location: index.php');
+                exit;
+            } else {
+                $error =$t['err_failed'];
+            }
+        }
+    }
+}
+
+$page_title =$t['page_title'];
+include 'navbar.php';
+?>
+
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-5">
+            <div class="bg-white border rounded-4 p-4 shadow-sm">
+                <h1 class="h4 fw-bold mb-1" style="color: var(--bedly-navy);"><?= $t['heading'] ?></h1>
+                <p class="small text-muted mb-4"><?= $t['subheading'] ?></p>
+
+                <?php if ($error !== ''): ?>
+                    <div class="alert alert-danger py-2 small">
+                        <i class="bi bi-exclamation-circle me-1"></i><?= htmlspecialchars($error) ?>
+                    </div>
+                <?php endif; ?>
+
+                <form method="POST" action="register.php">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold"><?= $t['name_lbl'] ?></label>
+                        <input type="text" name="nama" class="form-control"
+                               placeholder="<?= htmlspecialchars($t['name_ph']) ?>"
+                               value="<?= htmlspecialchars($_POST['nama'] ?? '') ?>" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold"><?= $t['email_lbl'] ?></label>
+                        <input type="email" name="email" class="form-control"
+                               placeholder="<?= htmlspecialchars($t['email_ph']) ?>"
+                               value="<?= htmlspecialchars($_POST['email'] ?? '') ?>" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold"><?= $t['pass_lbl'] ?></label>
+                        <input type="password" name="password" class="form-control"
+                               placeholder="<?= htmlspecialchars($t['pass_ph']) ?>" required>
+                    </div>
+                    <button type="submit" class="btn btn-coral w-100 py-2 rounded-3 mb-3">
+                        <?= $t['submit_btn'] ?>
+                    </button>
+                </form>
+
+                <div class="text-center small text-muted">
+                    <?= $t['has_account'] ?>
+                    <a href="login.php" class="fw-bold text-decoration-none" style="color: var(--bedly-navy);">
+                        <?= $t['login_lnk'] ?>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<?php include 'footer.php'; ?>
