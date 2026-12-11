@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../koneksi.php';
+/** @var mysqli $koneksi */
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

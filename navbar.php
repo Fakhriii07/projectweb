@@ -26,14 +26,14 @@ if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="style.css?v=7" rel="stylesheet">
+    <link href="style.css?v=10" rel="stylesheet">
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-bedly sticky-top">
+<nav id="mainNavbar" class="navbar navbar-expand-lg navbar-bedly <?= $current_page === 'index.php' ? 'navbar-hero-top fixed-top' : 'sticky-top' ?>">
     <div class="container">
         <a class="brand-logo" href="index.php">bedly<span class="brand-dot">.</span></a>
 
@@ -64,6 +64,20 @@ if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
                     <a class="nav-link d-inline-flex align-items-center gap-2 <?= $current_page === 'pesanan.php' ? 'active' : '' ?>" href="pesanan.php">
                         <i class="bi bi-bag-check"></i>
                         <span><?= t('pesanan_saya') ?></span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link d-inline-flex align-items-center gap-2 <?= $current_page === 'mitra.php' ? 'active' : '' ?>" href="mitra.php">
+                        <i class="bi bi-briefcase"></i>
+                        <span><?= $lang === 'en' ? 'Become a Partner' : 'Jadi Mitra' ?></span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link d-inline-flex align-items-center gap-2 <?= $current_page === 'bantuan.php' ? 'active' : '' ?>" href="bantuan.php">
+                        <i class="bi bi-headset"></i>
+                        <span><?= $lang === 'en' ? 'Help' : 'Bantuan' ?></span>
                     </a>
                 </li>
 
@@ -124,7 +138,7 @@ if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
                     </li>
                 <?php else: ?>
                     <li class="nav-item ms-lg-2 d-flex gap-2 mt-2 mt-lg-0">
-                        <a href="login.php" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-2 fw-semibold">
+                        <a href="login.php" class="btn btn-outline-dark btn-nav-login btn-sm rounded-pill px-3 py-2 fw-semibold">
                             <?= t('masuk') ?>
                         </a>
                         <a href="register.php" class="btn btn-coral btn-sm rounded-pill px-3 py-2">

@@ -186,6 +186,12 @@ $nav_t = [
             <a href="users.php" class="admin-tab-link <?= $admin_page === 'users.php' ? 'active' : '' ?>">
                 <i class="bi bi-people"></i><span><?= $nav_t['users'] ?></span>
             </a>
+            <a href="mitra.php" class="admin-tab-link <?= $admin_page === 'mitra.php' ? 'active' : '' ?>">
+                <i class="bi bi-briefcase"></i><span><?= $lang === 'en' ? 'Partner Properties' : 'Mitra Properti' ?></span>
+            </a>
+            <a href="bantuan.php" class="admin-tab-link <?= $admin_page === 'bantuan.php' ? 'active' : '' ?>">
+                <i class="bi bi-chat-dots"></i><span><?= $lang === 'en' ? 'Support Chat' : 'Chat Bantuan' ?></span>
+            </a>
         </div>
     </div>
 </div>

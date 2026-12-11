@@ -31,6 +31,53 @@ if (!$hotel) {
     exit;
 }
 
+ensure_bedly_features_schema($koneksi);
+
+$review_error = '';
+$review_success = isset($_GET['review_added']) ? ($lang === 'en' ? 'Your review has been published!' : 'Ulasan Anda berhasil ditambahkan!') : '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
+    if (!isset($_SESSION['user_id'])) {
+        header('Location: login.php?redirect=' . urlencode('detail.php?id=' . $hotel_id . '#ulasan'));
+        exit;
+    }
+    if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
+        $review_error = $lang === 'en' ? 'Invalid session token. Please try again.' : 'Sesi tidak valid. Silakan coba lagi.';
+    } else {
+        $rev_rating  = max(1, min(5, (int)($_POST['rating'] ?? 5)));
+        $rev_comment = trim($_POST['komentar'] ?? '');
+        if ($rev_comment === '') {
+            $review_error = $lang === 'en' ? 'Please write your review comment.' : 'Silakan tulis komentar ulasan Anda.';
+        } else {
+            $rev_uid  = (int)$_SESSION['user_id'];
+            $rev_name = trim($_SESSION['user_nama'] ?? ($_SESSION['nama'] ?? 'Tamu Bedly'));
+            $ins_rev  = mysqli_prepare(
+                $koneksi,
+                "INSERT INTO reviews (hotel_id, user_id, nama_pengulas, rating, komentar) VALUES (?, ?, ?, ?, ?)"
+            );
+            mysqli_stmt_bind_param($ins_rev, 'iisis', $hotel_id, $rev_uid, $rev_name, $rev_rating, $rev_comment);
+            if (mysqli_stmt_execute($ins_rev)) {
+                $upd_cnt = mysqli_prepare($koneksi, "UPDATE hotels SET jumlah_ulasan = jumlah_ulasan + 1 WHERE id = ?");
+                mysqli_stmt_bind_param($upd_cnt, 'i', $hotel_id);
+                mysqli_stmt_execute($upd_cnt);
+                header('Location: detail.php?id=' . $hotel_id . '&checkin=' . urlencode($checkin) . '&checkout=' . urlencode($checkout) . '&tamu=' . $tamu . '&kamar=' . $kamar . '&review_added=1#ulasan');
+                exit;
+            } else {
+                $review_error = $lang === 'en' ? 'Failed to save review.' : 'Gagal menyimpan ulasan.';
+            }
+        }
+    }
+}
+
+$reviews_list = [];
+$rev_stmt = mysqli_prepare($koneksi, "SELECT nama_pengulas, rating, komentar, created_at FROM reviews WHERE hotel_id = ? ORDER BY created_at DESC LIMIT 20");
+mysqli_stmt_bind_param($rev_stmt, 'i', $hotel_id);
+mysqli_stmt_execute($rev_stmt);
+$rev_res = mysqli_stmt_get_result($rev_stmt);
+if ($rev_res) {
+    $reviews_list = mysqli_fetch_all($rev_res, MYSQLI_ASSOC);
+}
+
 // Cek status favorit
 $fav_ids = [];
 if (isset($_SESSION['user_id'])) {
@@ -136,7 +183,7 @@ $daftar_kamar = [
         'harga_old' => (int)$hotel['harga_asli'],
         'lain'      => 'Agoda ' . rupiah($harga + 95000),
         'badge'     => $t['badge_cheapest'],
-        'badge_cls' => 'bg-success',
+        'badge_cls' => 'bg-light text-dark border',
     ],
     [
         'nama'      => $t['room_dlx_name'],
@@ -145,7 +192,7 @@ $daftar_kamar = [
         'harga_old' => $harga + 350000,
         'lain'      => 'Traveloka ' . rupiah($harga + 390000),
         'badge'     => $t['badge_popular'],
-        'badge_cls' => 'bg-primary',
+        'badge_cls' => 'bg-secondary-subtle text-dark border',
     ],
     [
         'nama'      => $t['room_exe_name'],
@@ -154,7 +201,7 @@ $daftar_kamar = [
         'harga_old' => $harga + 780000,
         'lain'      => 'Booking.com ' . rupiah($harga + 820000),
         'badge'     => $t['badge_luxury'],
-        'badge_cls' => 'bg-dark',
+        'badge_cls' => 'bg-dark text-white',
     ],
 ];
 
@@ -187,7 +234,7 @@ include 'navbar.php';
                      alt="<?= htmlspecialchars($hotel['nama_hotel']) ?>"
                      class="w-100 h-100 object-fit-cover">
                 <?php if ($diskon_persen > 0): ?>
-                    <span class="badge bg-danger position-absolute top-0 start-0 m-3 px-3 py-2 fs-6">
+                    <span class="hotel-discount-badge position-absolute top-0 start-0 m-3 fs-6">
                         -<?= $diskon_persen ?>%
                     </span>
                 <?php endif; ?>
@@ -197,10 +244,10 @@ include 'navbar.php';
                 <div>
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <div>
-                            <span class="text-warning small">
+                            <span class="hotel-stars">
                                 <?= str_repeat('<i class="bi bi-star-fill"></i>', (int)$hotel['bintang']) ?>
                             </span>
-                            <span class="small text-muted ms-1">Hotel | <?= htmlspecialchars($hotel['kota']) ?></span>
+                            <span class="small text-muted ms-1">Hotel &middot; <?= htmlspecialchars($hotel['kota']) ?></span>
                         </div>
                         <a href="favorit.php?toggle=<?= $hotel['id'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>"
                            class="btn btn-outline-secondary btn-sm rounded-pill px-3">
@@ -214,7 +261,7 @@ include 'navbar.php';
                     </h1>
 
                     <p class="small text-muted mb-3">
-                        <i class="bi bi-geo-alt-fill text-danger me-1"></i><?= htmlspecialchars($hotel['alamat']) ?>, <?= htmlspecialchars($hotel['kota']) ?>
+                        <i class="bi bi-geo-alt me-1" style="color: var(--bedly-navy);"></i><?= htmlspecialchars($hotel['alamat']) ?>, <?= htmlspecialchars($hotel['kota']) ?>
                     </p>
 
                     <div class="d-flex align-items-center gap-2 mb-3">
@@ -236,7 +283,7 @@ include 'navbar.php';
                             <span class="price-main lh-1"><?= rupiah($harga) ?></span>
                             <small class="text-muted d-block"><?= $t['per_night'] ?></small>
                         </div>
-                        <a href="#jenis-kamar" class="btn btn-deal px-4 py-2 rounded-3">
+                        <a href="#jenis-kamar" class="btn btn-coral px-4 py-2 rounded-3">
                             <?= $t['select_room_cta'] ?> <i class="bi bi-arrow-down ms-1"></i>
                         </a>
                     </div>
@@ -249,7 +296,7 @@ include 'navbar.php';
     <section id="penjelasan" class="bg-white border rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
             <h2 class="h5 fw-bold mb-0" style="color: var(--bedly-navy);">
-                <i class="bi bi-info-circle-fill text-primary me-2"></i><?= $t['about_title'] ?>
+                <i class="bi bi-info-circle me-2"></i><?= $t['about_title'] ?>
             </h2>
             <span class="small text-muted"><i class="bi bi-clock me-1"></i><?= $t['checkin_policy'] ?></span>
         </div>
@@ -263,8 +310,8 @@ include 'navbar.php';
             <?php foreach ($fasilitas_arr as $fas):
                 $fas_tampil = ($lang === 'en' && isset($fasilitas_en[$fas])) ? $fasilitas_en[$fas] : $fas;
             ?>
-                <span class="badge rounded-pill bg-light text-dark border px-3 py-2 fw-semibold">
-                    <i class="bi bi-check-circle-fill text-success me-1"></i><?= htmlspecialchars($fas_tampil) ?>
+                <span class="hotel-facility-tag px-3 py-2 rounded-pill">
+                    <i class="bi bi-check2 me-1" style="color: var(--bedly-navy);"></i><?= htmlspecialchars($fas_tampil) ?>
                 </span>
             <?php endforeach; ?>
         </div>
@@ -275,7 +322,7 @@ include 'navbar.php';
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div>
                 <h2 class="h5 fw-bold mb-1" style="color: var(--bedly-navy);">
-                    <i class="bi bi-door-open-fill text-success me-2"></i><?= $t['rooms_title'] ?>
+                    <i class="bi bi-door-open me-2"></i><?= $t['rooms_title'] ?>
                 </h2>
                 <p class="small text-muted mb-0"><?= $t['rooms_sub'] ?></p>
             </div>
@@ -322,23 +369,19 @@ include 'navbar.php';
         <!-- Daftar Kartu Tipe Kamar -->
         <div class="d-flex flex-column gap-3">
             <?php foreach ($daftar_kamar as $dk): ?>
-                <div class="border rounded-4 p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div class="room-option-card p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                     <div>
-                        <span class="badge <?= $dk['badge_cls'] ?> mb-2"><?= $dk['badge'] ?></span>
-                        <h3 class="h6 fw-bold mb-1" style="color: var(--bedly-navy);"><?= $dk['nama'] ?></h3>
-                        <p class="small text-muted mb-2"><?= $dk['spec'] ?></p>
-                        <div class="d-flex flex-wrap gap-3 small text-success fw-semibold">
-                            <span><i class="bi bi-check2-circle me-1"></i><?= $t['free_cancel'] ?></span>
-                            <span><i class="bi bi-lightning-charge me-1"></i><?= $t['instant_conf'] ?></span>
-                        </div>
+                        <span class="badge <?= $dk['badge_cls'] ?> rounded-pill px-3 py-1 fw-semibold mb-2"><?= $dk['badge'] ?></span>
+                        <h3 class="h6 fw-bold mb-1" style="color: #0F172A;"><?= $dk['nama'] ?></h3>
+                        <p class="small text-muted mb-0"><?= $dk['spec'] ?></p>
                     </div>
 
                     <div class="text-md-end border-top border-md-0 pt-3 pt-md-0 flex-shrink-0">
                         <div class="small text-muted mb-1"><?= $t['compare_other'] ?> <span class="text-decoration-line-through"><?= $dk['lain'] ?></span></div>
-                        <div class="fw-bold fs-4 lh-1 mb-1" style="color: var(--bedly-green);"><?= rupiah($dk['harga']) ?></div>
+                        <div class="price-main lh-1 mb-1"><?= rupiah($dk['harga']) ?></div>
                         <div class="small text-muted mb-3"><?= $t['per_night'] ?></div>
                         <a href="<?= $checkout_base ?>&tipe=<?= urlencode($dk['nama']) ?>&harga=<?= $dk['harga'] ?>"
-                           class="btn btn-deal px-4 py-2 rounded-3 w-100 w-md-auto">
+                           class="btn btn-coral px-4 py-2 rounded-3 w-100 w-md-auto">
                             <?= $t['book_now'] ?> <i class="bi bi-chevron-right ms-1"></i>
                         </a>
                     </div>
@@ -362,39 +405,48 @@ include 'navbar.php';
             </a>
         </div>
 
-        <div class="row g-3 align-items-center">
-            <div class="col-12 col-lg-8">
-                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="max-height: 320px;">
-                    <iframe
-                        src="https://maps.google.com/maps?q=<?= $maps_query ?>&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-            </div>
-            <div class="col-12 col-lg-4">
-                <div class="bg-light border rounded-3 p-3 small">
-                    <h3 class="h6 fw-bold mb-3"><?= $t['nearby_title'] ?></h3>
-                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2 text-secondary">
-                        <li><i class="bi bi-pin-map-fill text-danger me-2"></i><?= $t['nearby_1'] ?></li>
-                        <li><i class="bi bi-airplane-fill text-primary me-2"></i><?= $t['nearby_2'] ?></li>
-                        <li><i class="bi bi-bag-fill text-success me-2"></i><?= $t['nearby_3'] ?></li>
-                    </ul>
-                </div>
-            </div>
+        <div class="ratio ratio-16x9 rounded-3 overflow-hidden border" style="max-height: 320px;">
+            <iframe
+                src="https://maps.google.com/maps?q=<?= $maps_query ?>&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </section>
 
     <!-- 4. ULASAN TAMU -->
-    <section class="bg-white border rounded-4 p-4">
+    <section id="ulasan" class="bg-white border rounded-4 p-4">
         <h2 class="h5 fw-bold mb-3" style="color: var(--bedly-navy);">
             <i class="bi bi-chat-square-quote-fill text-warning me-2"></i><?= $t['rev_title'] ?>
         </h2>
-        <div class="row g-3 align-items-center">
+
+        <?php if ($review_success): ?>
+            <div class="alert alert-success small rounded-3 py-2"><i class="bi bi-check-circle-fill me-1"></i><?= htmlspecialchars($review_success) ?></div>
+        <?php endif; ?>
+        <?php if ($review_error): ?>
+            <div class="alert alert-danger small rounded-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i><?= htmlspecialchars($review_error) ?></div>
+        <?php endif; ?>
+
+        <div class="row g-3 align-items-start mb-4">
             <div class="col-12 col-md-3 text-center border-end-md">
                 <div class="display-5 fw-bold" style="color: var(--bedly-green);"><?= number_format($hotel['rating'], 1) ?></div>
                 <div class="fw-bold"><?= $rating_text ?></div>
                 <small class="text-muted"><?= $t['based_on'] ?> <?= number_format($hotel['jumlah_ulasan'], 0, ',', '.') ?> <?= $t['reviews'] ?></small>
             </div>
             <div class="col-12 col-md-9">
+                <?php if (!empty($reviews_list)): ?>
+                    <?php foreach ($reviews_list as $rv): ?>
+                        <div class="border rounded-3 p-3 mb-2 small bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div>
+                                    <strong><?= htmlspecialchars($rv['nama_pengulas']) ?></strong>
+                                    <span class="text-warning ms-1"><?= str_repeat('★', (int)$rv['rating']) ?><?= str_repeat('☆', 5 - (int)$rv['rating']) ?></span>
+                                </div>
+                                <small class="text-muted"><?= date('d M Y', strtotime($rv['created_at'])) ?></small>
+                            </div>
+                            <p class="mb-0 text-muted"><?= nl2br(htmlspecialchars($rv['komentar'])) ?></p>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+
                 <div class="border rounded-3 p-3 mb-2 small bg-light">
                     <strong>Rina S.</strong> <span class="text-warning">★★★★★</span>
                     <p class="mb-0 text-muted mt-1"><?= $t['rev_1'] ?></p>
@@ -404,6 +456,44 @@ include 'navbar.php';
                     <p class="mb-0 text-muted mt-1"><?= $t['rev_2'] ?></p>
                 </div>
             </div>
+        </div>
+
+        <!-- Form Tambah Ulasan Pelanggan -->
+        <div class="border-top pt-3">
+            <h3 class="h6 fw-bold mb-2" style="color: var(--bedly-navy);">
+                <i class="bi bi-pencil-square me-1"></i><?= $lang === 'en' ? 'Write a Review' : 'Tulis Ulasan Anda' ?>
+            </h3>
+            <?php if (isset($_SESSION['user_id'])): ?>
+                <form method="POST" action="detail.php?id=<?= $hotel_id ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&tamu=<?= $tamu ?>&kamar=<?= $kamar ?>#ulasan" class="row g-2">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(bedly_csrf_token()) ?>">
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small fw-semibold"><?= $lang === 'en' ? 'Rating' : 'Penilaian' ?></label>
+                        <select name="rating" class="form-select form-select-sm" required>
+                            <option value="5">★★★★★ (5/5)</option>
+                            <option value="4">★★★★☆ (4/5)</option>
+                            <option value="3">★★★☆☆ (3/5)</option>
+                            <option value="2">★★☆☆☆ (2/5)</option>
+                            <option value="1">★☆☆☆☆ (1/5)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <label class="form-label small fw-semibold"><?= $lang === 'en' ? 'Your Review' : 'Komentar Ulasan' ?></label>
+                        <input type="text" name="komentar" class="form-control form-control-sm" placeholder="<?= $lang === 'en' ? 'Share your stay experience...' : 'Bagikan pengalaman menginap Anda...' ?>" required maxlength="500">
+                    </div>
+                    <div class="col-12 col-md-2 d-flex align-items-end">
+                        <button type="submit" name="submit_review" value="1" class="btn btn-coral btn-sm w-100 rounded-3 fw-semibold">
+                            <?= $lang === 'en' ? 'Submit' : 'Kirim Ulasan' ?>
+                        </button>
+                    </div>
+                </form>
+            <?php else: ?>
+                <p class="small text-muted mb-0">
+                    <a href="login.php?redirect=<?= urlencode('detail.php?id=' . $hotel_id . '#ulasan') ?>" class="fw-semibold">
+                        <?= $lang === 'en' ? 'Sign in' : 'Masuk ke akun' ?>
+                    </a>
+                    <?= $lang === 'en' ? 'to write a review for this hotel.' : 'untuk menulis ulasan hotel ini.' ?>
+                </p>
+            <?php endif; ?>
         </div>
     </section>
 </main>

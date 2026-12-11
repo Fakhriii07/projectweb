@@ -169,19 +169,41 @@ if (!empty($params)) {
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+// Rekomendasi hotel berdasarkan rating tertinggi di homepage
+$top_recommendations = mysqli_fetch_all(
+    mysqli_query($koneksi, "SELECT * FROM hotels ORDER BY rating DESC, jumlah_ulasan DESC LIMIT 3"),
+    MYSQLI_ASSOC
+);
 ?>
 
-<!-- HERO PUTIH BERSIH + SEARCH BAR MELAYANG -->
-<section class="trivago-hero pt-4 pb-3">
+<section class="bedly-hero-showcase">
+    <div class="hero-bg-slideshow" aria-hidden="true">
+        <div class="hero-bg-slide active" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="hero-bg-slide" style="background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="hero-bg-slide" style="background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="hero-bg-slide" style="background-image: url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1800&q=80');"></div>
+    </div>
+    <div class="hero-bg-overlay" aria-hidden="true"></div>
+
     <div class="container">
-        <div class="mb-3">
-            <h1 class="fw-bold fs-3 fs-md-2 mb-1" style="color: var(--bedly-navy);">
-                <?= $t['hero_title'] ?>
-            </h1>
-            <p class="text-muted mb-0 small fs-6"><?= $t['hero_sub'] ?></p>
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+            <div>
+                <h1 class="fw-bold fs-2 mb-1 hero-title-light">
+                    <?= $t['hero_title'] ?>
+                </h1>
+                <p class="mb-0 fs-6 hero-sub-light"><?= $t['hero_sub'] ?></p>
+            </div>
+            <div class="hero-slide-dots" id="heroSlideDots" aria-label="Pilih foto latar">
+                <button type="button" class="hero-slide-dot active" data-slide="0" aria-label="Slide 1"></button>
+                <button type="button" class="hero-slide-dot" data-slide="1" aria-label="Slide 2"></button>
+                <button type="button" class="hero-slide-dot" data-slide="2" aria-label="Slide 3"></button>
+                <button type="button" class="hero-slide-dot" data-slide="3" aria-label="Slide 4"></button>
+            </div>
         </div>
 
-        <form method="GET" action="index.php" class="trivago-search-bar p-2 p-lg-1">
+        <div id="heroSearchAnchor">
+            <form method="GET" action="index.php" id="heroSearchBar" class="trivago-search-bar p-2 p-lg-1">
             <div class="row g-0 align-items-center">
                 <!-- Segmen Tujuan -->
                 <div class="col-12 col-lg-4 search-segment search-divider">
@@ -241,67 +263,214 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
             <?php if ($bintang): ?><input type="hidden" name="bintang" value="<?= $bintang ?>"><?php endif; ?>
             <?php if ($max_harga): ?><input type="hidden" name="max_harga" value="<?= $max_harga ?>"><?php endif; ?>
             <?php if ($sort !== 'rekomendasi'): ?><input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>"><?php endif; ?>
-        </form>
 
-        <!-- Baris Mitra Situs Perbandingan (Logo Only) -->
-        <?php
-        // Tempelkan link/URL gambar logo masing-masing mitra di kolom 'logo' di bawah ini:
-        $mitra_logos = [
-            ['nama' => 'Booking.com', 'logo' => 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Booking.com_logo2.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'],
-            ['nama' => 'Trivago',     'logo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Trivago_logo_2023.svg/960px-Trivago_logo_2023.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail'],
-            ['nama' => 'Agoda',       'logo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Agoda_logo_2019.svg/3840px-Agoda_logo_2019.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail'],
-            ['nama' => 'tiket.com',   'logo' => 'https://upload.wikimedia.org/wikipedia/commons/4/4d/Tiket.com_logo.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original'],
-            ['nama' => 'Expedia',     'logo' => 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Expedia_Logo_2023.svg?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original'],
-            ['nama' => 'Trip.com',    'logo' => 'https://upload.wikimedia.org/wikipedia/commons/f/f2/Trip-logo-h-default-lg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=originals'],
-        ];
-        ?>
-        <div class="partner-strip mt-3 pt-1">
-            <?php foreach ($mitra_logos as $m): ?>
-                <?php if ($m['logo'] !== ''): ?>
-                    <span class="partner-logo-slot" title="<?= htmlspecialchars($m['nama']) ?>">
-                        <img src="<?= htmlspecialchars($m['logo']) ?>"
-                             alt="<?= htmlspecialchars($m['nama']) ?>"
-                             class="partner-logo-img">
-                    </span>
-                <?php else: ?>
-                    <span class="partner-logo-placeholder" title="<?= htmlspecialchars($m['nama']) ?>">
-                        <i class="bi bi-image"></i>
-                        <span><?= htmlspecialchars($m['nama']) ?></span>
-                    </span>
-                <?php endif; ?>
-            <?php endforeach; ?>
-            <span class="small text-muted ms-auto d-none d-md-inline">
-                <?= $t['promo_lbl'] ?> <strong class="text-danger">BEDLYBARU</strong> (-10%)
-            </span>
+            <!-- Mitra Situs Perbandingan di dalam Kotak Search -->
+            <?php
+            $mitra_logos = [
+                ['nama' => 'Booking.com', 'logo' => 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Booking.com_logo2.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'],
+                ['nama' => 'Trivago',     'logo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Trivago_logo_2023.svg/960px-Trivago_logo_2023.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail'],
+                ['nama' => 'Agoda',       'logo' => 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Agoda_logo_2019.svg/3840px-Agoda_logo_2019.svg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=thumbnail'],
+                ['nama' => 'tiket.com',   'logo' => 'https://upload.wikimedia.org/wikipedia/commons/4/4d/Tiket.com_logo.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original'],
+                ['nama' => 'Expedia',     'logo' => 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Expedia_Logo_2023.svg?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=original'],
+                ['nama' => 'Trip.com',    'logo' => 'https://upload.wikimedia.org/wikipedia/commons/f/f2/Trip-logo-h-default-lg.png?utm_source=id.wikipedia.org&utm_campaign=index&utm_content=originals'],
+            ];
+            ?>
+            <div class="search-partner-footer">
+                <?php foreach ($mitra_logos as $m): ?>
+                    <?php if ($m['logo'] !== ''): ?>
+                        <span class="partner-logo-slot" title="<?= htmlspecialchars($m['nama']) ?>">
+                            <img src="<?= htmlspecialchars($m['logo']) ?>"
+                                 alt="<?= htmlspecialchars($m['nama']) ?>"
+                                 class="partner-logo-img">
+                        </span>
+                    <?php else: ?>
+                        <span class="partner-logo-placeholder" title="<?= htmlspecialchars($m['nama']) ?>">
+                            <i class="bi bi-image"></i>
+                            <span><?= htmlspecialchars($m['nama']) ?></span>
+                        </span>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+            </form>
         </div>
     </div>
 </section>
 
-<!-- STICKY FILTER BAR BERBENTUK PIL -->
-<section class="filter-bar-sticky py-2">
+<!-- SECTION PROMO & VOUCHER ALA TRAVELOKA -->
+<section class="voucher-section py-4">
     <div class="container">
-        <form method="GET" action="index.php" class="filter-scroll align-items-center py-1">
+        <h2 class="h5 fw-bold mb-3" style="color: var(--bedly-navy);">
+            <?= $lang === 'en' ? 'Ongoing Promotions' : 'Promo & Voucher Berlangsung' ?>
+        </h2>
+
+        <!-- Banner Utama Ala Traveloka dengan Background Alam -->
+        <div class="promo-hero-banner mb-3">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-lg-3 text-center text-lg-start">
+                    <div class="promo-banner-year">12.12</div>
+                    <div class="promo-banner-title">BEDLY EPIC SALE</div>
+                    <span class="badge bg-danger rounded-pill px-3 py-1 mt-2 fw-semibold" style="letter-spacing:0.04em;">PROMO SPESIAL</span>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="promo-mini-ticket">
+                                <div class="text-muted fw-semibold" style="font-size:0.72rem;">Pengguna Baru</div>
+                                <div class="fw-bold fs-4 text-primary lh-sm my-1">10%</div>
+                                <span class="promo-ticket-code">BEDLYBARU</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="promo-mini-ticket">
+                                <div class="text-muted fw-semibold" style="font-size:0.72rem;">Potongan</div>
+                                <div class="fw-bold fs-4 text-danger lh-sm my-1">150rb</div>
+                                <span class="promo-ticket-code">LIBURAN150</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="promo-mini-ticket">
+                                <div class="text-muted fw-semibold" style="font-size:0.72rem;">Resort Pilihan</div>
+                                <div class="fw-bold fs-4 text-success lh-sm my-1">20%</div>
+                                <span class="promo-ticket-code">RESORT20</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-3 text-center text-lg-end">
+                    <div class="small text-white-50 mb-2 fw-medium"><?= $lang === 'en' ? 'Click button to copy code' : 'Klik untuk salin kode utama' ?></div>
+                    <button type="button" class="btn btn-light text-dark fw-bold rounded-pill px-4 py-2 shadow-sm copy-voucher-btn" data-code="BEDLYBARU">
+                        <?= $lang === 'en' ? 'Copy BEDLYBARU' : 'Salin BEDLYBARU' ?>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Kartu Promo Foto + Panel Warna Ala Traveloka -->
+        <?php
+        $promo_cards = [
+            [
+                'img'   => 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
+                'bg'    => '#B91C1C',
+                'label' => 'Liburan ke',
+                'city'  => 'BALI',
+                'off'   => '20%',
+                'code'  => 'RESORT20',
+            ],
+            [
+                'img'   => 'https://images.unsplash.com/photo-1584810359583-96fc3448beaa?auto=format&fit=crop&w=800&q=80',
+                'bg'    => '#EA580C',
+                'label' => 'Explore',
+                'city'  => 'YOGYAKARTA',
+                'off'   => '15%',
+                'code'  => 'WEEKEND15',
+            ],
+            [
+                'img'   => 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=800&q=80',
+                'bg'    => '#CA8A04',
+                'label' => 'Staycation',
+                'city'  => 'BANDUNG',
+                'off'   => '150rb',
+                'code'  => 'LIBURAN150',
+            ],
+        ];
+        ?>
+        <div class="promo-dest-grid">
+            <?php foreach ($promo_cards as $pc): ?>
+                <button type="button" class="promo-dest-card copy-voucher-btn" data-code="<?= htmlspecialchars($pc['code']) ?>" title="Klik untuk salin kode <?= htmlspecialchars($pc['code']) ?>">
+                    <img src="<?= htmlspecialchars($pc['img']) ?>" alt="<?= htmlspecialchars($pc['city']) ?>" class="promo-dest-photo">
+                    <div class="promo-dest-panel" style="background: <?= $pc['bg'] ?>;">
+                        <div>
+                            <div class="small opacity-75" style="font-size: 0.72rem;"><?= htmlspecialchars($pc['label']) ?></div>
+                            <div class="fw-bold fs-6 lh-sm"><?= htmlspecialchars($pc['city']) ?></div>
+                        </div>
+                        <div>
+                            <div class="promo-coupon-badge">
+                                <span style="font-size:0.65rem;color:#6B7280;text-transform:uppercase;">Kupon</span>
+                                <span class="fs-5 text-primary"><?= htmlspecialchars($pc['off']) ?></span>
+                            </div>
+                            <div class="mt-1 font-monospace copy-label" style="font-size: 0.72rem; opacity: 0.9;">
+                                Kode: <strong><?= htmlspecialchars($pc['code']) ?></strong> &middot; Salin
+                            </div>
+                        </div>
+                    </div>
+                </button>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION REKOMENDASI TOP RATING -->
+<?php if (!empty($top_recommendations)): ?>
+<section class="bg-white border-bottom py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-0" style="color: var(--bedly-navy);">
+                    <?= $lang === 'en' ? 'Top Rated Recommendations' : 'Rekomendasi Pilihan (Rating Tertinggi)' ?>
+                </h2>
+                <p class="small text-muted mb-0">
+                    <?= $lang === 'en' ? 'Best-rated properties curated directly from guest reviews.' : 'Pilihan akomodasi terbaik berdasarkan rating tertinggi dari ulasan tamu.' ?>
+                </p>
+            </div>
+        </div>
+        <div class="row g-3">
+            <?php foreach ($top_recommendations as $rec):
+                $rec_url = "detail.php?id={$rec['id']}&checkin=" . urlencode($checkin) . "&checkout=" . urlencode($checkout) . "&tamu={$tamu}&kamar={$kamar}";
+            ?>
+            <div class="col-12 col-md-4">
+                <a href="<?= $rec_url ?>" class="text-decoration-none">
+                    <div class="trivago-card h-100 d-flex flex-column">
+                        <div class="position-relative" style="height: 165px; overflow: hidden;">
+                            <img src="<?= htmlspecialchars($rec['gambar']) ?>" alt="<?= htmlspecialchars($rec['nama_hotel']) ?>" class="w-100 h-100 object-fit-cover">
+                            <span class="rating-pill position-absolute top-0 end-0 m-2"><?= number_format($rec['rating'], 1) ?></span>
+                        </div>
+                        <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="hotel-stars"><?= str_repeat('<i class="bi bi-star-fill"></i>', (int)$rec['bintang']) ?></span>
+                                    <span class="small text-muted"><?= htmlspecialchars($rec['kota']) ?></span>
+                                </div>
+                                <div class="fw-bold text-dark mb-1"><?= htmlspecialchars($rec['nama_hotel']) ?></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-2">
+                                <span class="small text-muted"><?= number_format($rec['jumlah_ulasan'], 0, ',', '.') ?> ulasan</span>
+                                <span class="fw-bold" style="color: var(--bedly-navy);"><?= rupiah($rec['harga_per_malam']) ?></span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
+
+<!-- STICKY FILTER BAR BERBENTUK PIL -->
+<section id="hotel-list" class="filter-bar-sticky py-2">
+    <div class="container">
+        <form id="filterForm" method="GET" action="index.php#hotel-list" class="filter-scroll align-items-center py-1">
             <input type="hidden" name="q" value="<?= htmlspecialchars($q) ?>">
             <input type="hidden" name="checkin" value="<?= htmlspecialchars($checkin) ?>">
             <input type="hidden" name="checkout" value="<?= htmlspecialchars($checkout) ?>">
             <input type="hidden" name="tamu" value="<?= $tamu ?>">
             <input type="hidden" name="kamar" value="<?= $kamar ?>">
 
-            <select name="sort" class="filter-pill" onchange="this.form.submit()">
+            <select name="sort" class="filter-pill js-filter-select">
                 <option value="rekomendasi" <?= $sort === 'rekomendasi' ? 'selected' : '' ?>><?= $t['sort_rec'] ?></option>
                 <option value="termurah" <?= $sort === 'termurah' ? 'selected' : '' ?>><?= $t['sort_low'] ?></option>
                 <option value="termahal" <?= $sort === 'termahal' ? 'selected' : '' ?>><?= $t['sort_high'] ?></option>
                 <option value="rating" <?= $sort === 'rating' ? 'selected' : '' ?>><?= $t['sort_rating'] ?></option>
             </select>
 
-            <select name="max_harga" class="filter-pill" onchange="this.form.submit()">
+            <select name="max_harga" class="filter-pill js-filter-select">
                 <option value="0"><?= $t['price_lbl'] ?></option>
                 <option value="750000" <?= $max_harga === 750000 ? 'selected' : '' ?>><?= $t['max_prefix'] ?> Rp 750.000</option>
                 <option value="1500000" <?= $max_harga === 1500000 ? 'selected' : '' ?>><?= $t['max_prefix'] ?> Rp 1.500.000</option>
                 <option value="2500000" <?= $max_harga === 2500000 ? 'selected' : '' ?>><?= $t['max_prefix'] ?> Rp 2.500.000</option>
             </select>
 
-            <select name="bintang" class="filter-pill" onchange="this.form.submit()">
+            <select name="bintang" class="filter-pill js-filter-select">
                 <option value="0"><?= $t['star_lbl'] ?></option>
                 <option value="5" <?= $bintang === 5 ? 'selected' : '' ?>>★★★★★ <?= $lang === 'en' ? '5 ' . $t['star_unit'] : $t['star_unit'] . ' 5' ?></option>
                 <option value="4" <?= $bintang === 4 ? 'selected' : '' ?>>★★★★ <?= $lang === 'en' ? '4 ' . $t['star_unit'] : $t['star_unit'] . ' 4' ?></option>
@@ -309,14 +478,14 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
             </select>
 
             <?php foreach (['Bali', 'Jakarta', 'Yogyakarta', 'Bandung', 'Surabaya'] as $pop): ?>
-                <a href="index.php?q=<?= urlencode($pop) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>"
-                   class="btn btn-sm rounded-pill flex-shrink-0 <?= strtolower($q) === strtolower($pop) ? 'btn-navy' : 'filter-pill' ?>">
+                <a href="index.php?q=<?= urlencode($pop) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&tamu=<?= $tamu ?>&kamar=<?= $kamar ?>#hotel-list"
+                   class="btn btn-sm rounded-pill flex-shrink-0 js-filter-link <?= strtolower($q) === strtolower($pop) ? 'btn-navy' : 'filter-pill' ?>">
                     <?= $pop ?>
                 </a>
             <?php endforeach; ?>
 
             <?php if ($q !== '' || $bintang > 0 || $max_harga > 0 || $sort !== 'rekomendasi'): ?>
-                <a href="index.php" class="btn btn-sm btn-outline-danger rounded-pill flex-shrink-0">
+                <a href="index.php#hotel-list" class="btn btn-sm btn-outline-danger rounded-pill flex-shrink-0 js-filter-link">
                     <i class="bi bi-x-lg me-1"></i>Reset
                 </a>
             <?php endif; ?>
@@ -325,7 +494,7 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
 </section>
 
 <!-- DAFTAR HASIL PERBANDINGAN HOTEL -->
-<main class="container my-4">
+<main id="hotelResultsContainer" class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="small text-muted">
             <strong class="text-dark fs-6"><?= count($hotels) ?> <?= $t['found'] ?></strong>
@@ -373,7 +542,7 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
                                 <img src="<?= htmlspecialchars($h['gambar']) ?>" alt="<?= htmlspecialchars($h['nama_hotel']) ?>" loading="lazy">
                             </a>
                             <?php if ($diskon_persen > 0): ?>
-                                <span class="badge bg-danger position-absolute top-0 start-0 m-2 px-2 py-1">
+                                <span class="hotel-discount-badge position-absolute top-0 start-0 m-2">
                                     -<?= $diskon_persen ?>%
                                 </span>
                             <?php endif; ?>
@@ -389,14 +558,14 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
                     <div class="col-12 col-md-5 col-lg-5 p-3 d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="text-warning" style="font-size: 0.78rem;">
+                                <span class="hotel-stars">
                                     <?= str_repeat('<i class="bi bi-star-fill"></i>', (int)$h['bintang']) ?>
                                 </span>
-                                <span class="small text-muted">Hotel | <?= htmlspecialchars($h['kota']) ?></span>
+                                <span class="small text-muted">Hotel &middot; <?= htmlspecialchars($h['kota']) ?></span>
                             </div>
 
-                            <h2 class="h5 fw-bold mb-1">
-                                <a href="<?= $detail_url ?>" class="text-decoration-none" style="color: #0A1121;">
+                            <h2 class="mb-1">
+                                <a href="<?= $detail_url ?>" class="hotel-title-link">
                                     <?= htmlspecialchars($h['nama_hotel']) ?>
                                 </a>
                             </h2>
@@ -407,7 +576,7 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
                             <div class="d-flex align-items-center gap-2 mb-3">
                                 <span class="rating-pill"><?= number_format($h['rating'], 1) ?></span>
-                                <span class="small fw-bold"><?= $rating_text ?></span>
+                                <span class="small fw-semibold text-dark"><?= $rating_text ?></span>
                                 <span class="small text-muted">(<?= number_format($h['jumlah_ulasan'], 0, ',', '.') ?> <?= $t['reviews'] ?>)</span>
                             </div>
 
@@ -416,7 +585,7 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
                                 <?php foreach (array_slice($fasilitas_arr, 0, 3) as $fas):
                                     $fas_tampil = ($lang === 'en' && isset($fasilitas_en[$fas])) ? $fasilitas_en[$fas] : $fas;
                                 ?>
-                                    <span class="badge bg-light text-secondary border fw-normal">
+                                    <span class="hotel-facility-tag">
                                         <?= htmlspecialchars($fas_tampil) ?>
                                     </span>
                                 <?php endforeach; ?>
@@ -445,25 +614,19 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
                     <!-- KOLOM 3: KOTAK DEAL UTAMA (Klik ke detail.php) -->
                     <div class="col-12 col-md-3 col-lg-4 p-3 d-flex flex-column justify-content-center border-start-md">
                         <div class="trivago-deal-box h-100 d-flex flex-column justify-content-between">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div>
-                                    <span class="badge bg-danger-subtle text-danger fw-bold mb-1"><?= $t['cheapest_badge'] ?></span>
-                                    <div class="fw-bold small" style="color: var(--bedly-navy);">bedly. Direct</div>
-                                </div>
-                                <span class="small text-success fw-semibold">
-                                    <i class="bi bi-check-lg"></i> <?= $t['free_cancel'] ?>
-                                </span>
+                            <div>
+                                <span class="deal-label-pill"><?= $t['cheapest_badge'] ?></span>
                             </div>
 
                             <div class="my-2">
                                 <?php if ($h['harga_asli'] > $harga): ?>
                                     <span class="price-strike me-1"><?= rupiah($h['harga_asli']) ?></span>
                                 <?php endif; ?>
-                                <div class="price-main lh-1"><?= rupiah($harga) ?></div>
-                                <div class="small text-muted"><?= $t['per_night'] ?> | <?= $t['inc_tax'] ?></div>
+                                <div class="price-main lh-1 mt-1"><?= rupiah($harga) ?></div>
+                                <div class="small text-muted mt-1"><?= $t['per_night'] ?> &middot; <?= $t['inc_tax'] ?></div>
                             </div>
 
-                            <a href="<?= $detail_url ?>" class="btn btn-deal w-100 py-2 rounded-3 mt-2">
+                            <a href="<?= $detail_url ?>" class="btn btn-coral w-100 py-2 rounded-3 mt-2">
                                 <?= $t['view_deal'] ?> <i class="bi bi-chevron-right ms-1"></i>
                             </a>
                         </div>
@@ -556,5 +719,148 @@ $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
         </div>
     <?php endif; ?>
 </main>
+
+<script>
+(function () {
+    // 1. Slideshow foto background hero otomatis ganti setiap 5 detik
+    const slides = document.querySelectorAll('.hero-bg-slide');
+    const dots = document.querySelectorAll('.hero-slide-dot');
+    let current = 0;
+    function showSlide(idx) {
+        if (!slides.length) return;
+        slides[current].classList.remove('active');
+        dots[current]?.classList.remove('active');
+        current = (idx + slides.length) % slides.length;
+        slides[current].classList.add('active');
+        dots[current]?.classList.add('active');
+    }
+    if (slides.length > 1) {
+        let timer = setInterval(() => showSlide(current + 1), 5000);
+        dots.forEach((btn, i) => {
+            btn.addEventListener('click', () => {
+                clearInterval(timer);
+                showSlide(i);
+                timer = setInterval(() => showSlide(current + 1), 5000);
+            });
+        });
+    }
+
+    // 2. Navbar solid + kotak pencarian nyambung dengan navbar saat di-scroll (dengan hysteresis & rAF agar mulus)
+    const nav = document.getElementById('mainNavbar');
+    const anchor = document.getElementById('heroSearchAnchor');
+    const bar = document.getElementById('heroSearchBar');
+    let isDocked = false;
+    let ticking = false;
+
+    function updateStickySearch() {
+        ticking = false;
+        if (!nav || !anchor || !bar) return;
+        const scrolledPastNav = window.scrollY > 36;
+        nav.classList.toggle('is-scrolled', scrolledPastNav);
+
+        if (window.innerWidth >= 992) {
+            const rect = anchor.getBoundingClientRect();
+            const navH = nav.offsetHeight || 66;
+            if (!isDocked && rect.top <= navH) {
+                anchor.style.minHeight = bar.offsetHeight + 'px';
+                bar.classList.add('is-docked');
+                nav.classList.add('has-docked-search');
+                isDocked = true;
+            } else if (isDocked && rect.top > navH + 10) {
+                bar.classList.remove('is-docked');
+                nav.classList.remove('has-docked-search');
+                anchor.style.minHeight = '';
+                isDocked = false;
+            }
+        } else if (isDocked) {
+            bar.classList.remove('is-docked');
+            nav.classList.remove('has-docked-search');
+            anchor.style.minHeight = '';
+            isDocked = false;
+        }
+    }
+    function onScrollOrResize() {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateStickySearch);
+        }
+    }
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
+    updateStickySearch();
+
+    // 3. Tombol salin kode voucher
+    document.querySelectorAll('.copy-voucher-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-code') || '';
+            if (navigator.clipboard && code) {
+                navigator.clipboard.writeText(code);
+            }
+            const labelEl = btn.querySelector('.copy-label') || btn;
+            const origHtml = labelEl.innerHTML;
+            labelEl.innerHTML = '<strong>' + <?= json_encode($lang === 'en' ? 'Copied: ' : 'Tersalin: ') ?> + code + '</strong>';
+            setTimeout(() => {
+                labelEl.innerHTML = origHtml;
+            }, 1600);
+        });
+    });
+    // 4. Filter hotel instan tanpa reload/lompat ke atas (AJAX)
+    async function applyLiveFilter(url, pushHistory = true) {
+        const cleanUrl = url.split('#')[0];
+        const resultsEl = document.getElementById('hotelResultsContainer');
+        const filterSec = document.getElementById('hotel-list');
+        if (!resultsEl || !filterSec) {
+            window.location.href = url;
+            return;
+        }
+        resultsEl.style.opacity = '0.55';
+        resultsEl.style.transition = 'opacity 0.18s ease';
+        try {
+            const res = await fetch(cleanUrl, { headers: { 'X-Requested-With': 'fetch' } });
+            if (!res.ok) throw new Error('Network error');
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const newFilter = doc.getElementById('hotel-list');
+            const newResults = doc.getElementById('hotelResultsContainer');
+            if (newFilter && newResults) {
+                filterSec.innerHTML = newFilter.innerHTML;
+                resultsEl.innerHTML = newResults.innerHTML;
+                if (pushHistory) {
+                    history.pushState({ bedlyFilter: true }, '', cleanUrl);
+                }
+                bindFilterEvents();
+            } else {
+                window.location.href = url;
+            }
+        } catch (err) {
+            window.location.href = url;
+        } finally {
+            resultsEl.style.opacity = '1';
+        }
+    }
+
+    function bindFilterEvents() {
+        const filterForm = document.getElementById('filterForm');
+        if (filterForm) {
+            filterForm.querySelectorAll('.js-filter-select').forEach((sel) => {
+                sel.addEventListener('change', () => {
+                    const params = new URLSearchParams(new FormData(filterForm));
+                    applyLiveFilter('index.php?' + params.toString());
+                });
+            });
+        }
+        document.querySelectorAll('#hotel-list .js-filter-link').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                applyLiveFilter(link.href);
+            });
+        });
+    }
+    bindFilterEvents();
+    window.addEventListener('popstate', () => {
+        applyLiveFilter(window.location.href, false);
+    });
+})();
+</script>
 
 <?php include 'footer.php'; ?>

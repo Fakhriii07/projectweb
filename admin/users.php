@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/_auth.php';
+/** @var mysqli $koneksi */
 
 $t = [
     'page_title'    => ($lang === 'en' ? 'Manage Users' : 'Kelola Pengguna') . ' – Admin bedly.',
@@ -17,7 +18,7 @@ $t = [
     'email_lbl'     => $lang === 'en' ? 'Email Address' : 'Alamat Email',
     'role_lbl'      => 'Role',
     'pass_lbl'      => $lang === 'en' ? 'Password' : 'Kata Sandi',
-    'pass_hint_add' => $lang === 'en' ? 'Minimum 4 characters' : 'Minimal 4 karakter',
+    'pass_hint_add' => $lang === 'en' ? 'Min. 6 chars, 1 uppercase, 1 number' : 'Min. 6 karakter, 1 huruf besar, 1 angka',
     'pass_hint_edt' => $lang === 'en' ? 'Leave blank to keep current password' : 'Kosongkan jika tidak ingin mengubah kata sandi',
     'save_btn'      => $lang === 'en' ? 'Save User' : 'Simpan Pengguna',
     'cancel_btn'    => $lang === 'en' ? 'Cancel' : 'Batal',
@@ -31,7 +32,7 @@ $t = [
     'err_csrf'      => $lang === 'en' ? 'Invalid security token.' : 'Token keamanan tidak valid.',
     'err_self_act'  => $lang === 'en' ? 'You cannot delete or demote your own currently active account.' : 'Tidak dapat menghapus atau menurunkan role akunmu sendiri yang sedang aktif.',
     'err_fields'    => $lang === 'en' ? 'Name and valid email are required.' : 'Nama lengkap dan email valid wajib diisi.',
-    'err_pass'      => $lang === 'en' ? 'Password must be at least 4 characters.' : 'Kata sandi minimal 4 karakter.',
+    'err_pass'      => $lang === 'en' ? 'Password must be at least 6 characters with 1 uppercase letter and 1 number.' : 'Kata sandi minimal 6 karakter dan wajib mengandung huruf besar serta angka.',
     'err_dup_email' => $lang === 'en' ? 'This email is already used by another account.' : 'Email sudah digunakan oleh akun lain.',
     'err_has_book'  => $lang === 'en' ? 'Cannot delete user because they still have booking records.' : 'Pengguna tidak bisa dihapus karena masih memiliki riwayat pesanan.',
     'msg_added'     => $lang === 'en' ? 'User created successfully.' : 'Pengguna berhasil ditambahkan.',
@@ -95,9 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = $t['err_self_act'];
         } elseif ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = $t['err_fields'];
-        } elseif ($uid_post === 0 && strlen($password) < 4) {
+        } elseif ($uid_post === 0 && !bedly_validate_password($password)) {
             $error = $t['err_pass'];
-        } elseif ($uid_post > 0 && $password !== '' && strlen($password) < 4) {
+        } elseif ($uid_post > 0 && $password !== '' && !bedly_validate_password($password)) {
             $error = $t['err_pass'];
         } else {
             $cek = mysqli_prepare($koneksi, "SELECT id FROM users WHERE email = ? AND id != ? LIMIT 1");
@@ -135,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $form_user = [
-    'id'    => 0,
+    'id'    => $edit_id,
     'nama'  => $_POST['nama'] ?? '',
     'email' => $_POST['email'] ?? '',
     'role'  => $_POST['role'] ?? 'user',

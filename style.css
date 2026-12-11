@@ -16,9 +16,14 @@ html {
 }
 
 html, body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--bedly-bg);
-    color: #0A1121;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, .brand-logo, .promo-banner-year, .promo-banner-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
 body {
@@ -101,18 +106,308 @@ main {
     color: #ffffff;
 }
 
-/* Hero Putih Bersih ala Trivago */
-.trivago-hero {
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--bedly-border);
+/* Hero dengan Slideshow Background Foto Ala Traveloka */
+.bedly-hero-showcase {
+    position: relative;
+    padding-top: 104px;
+    padding-bottom: 2.25rem;
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background-color: var(--bedly-navy);
+}
+.hero-bg-slideshow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+.hero-bg-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 1.1s ease-in-out, transform 6s ease-out;
+}
+.hero-bg-slide.active {
+    opacity: 1;
+    transform: scale(1);
+}
+.hero-bg-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(10, 17, 33, 0.58) 0%, rgba(10, 17, 33, 0.36) 50%, rgba(10, 17, 33, 0.64) 100%);
+}
+.bedly-hero-showcase > .container {
+    position: relative;
+    z-index: 2;
+}
+.hero-title-light {
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+}
+.hero-sub-light {
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.hero-slide-dots {
+    display: inline-flex;
+    gap: 6px;
+}
+.hero-slide-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.hero-slide-dot.active {
+    width: 22px;
+    background: #ffffff;
 }
 
-/* Kotak Search Bar Terpadu dengan Shadow Halus */
+/* Navbar Transparan di Atas Hero, Berubah Putih Saat Scroll */
+.navbar-bedly.navbar-hero-top {
+    background-color: transparent;
+    background-image: linear-gradient(180deg, rgba(10, 17, 33, 0.55) 0%, rgba(10, 17, 33, 0) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: none;
+    transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.navbar-bedly.navbar-hero-top .brand-logo,
+.navbar-bedly.navbar-hero-top .nav-link {
+    color: #ffffff !important;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+.navbar-bedly.navbar-hero-top .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff !important;
+}
+.navbar-bedly.navbar-hero-top .navbar-toggler-icon {
+    filter: invert(1);
+}
+.navbar-bedly.navbar-hero-top:not(.is-scrolled) .btn-nav-login {
+    color: var(--bedly-navy);
+    border-color: #ffffff;
+    background-color: #ffffff;
+}
+.navbar-bedly.navbar-hero-top:not(.is-scrolled) .btn-nav-login:hover {
+    background-color: #F1F5F9;
+    color: var(--bedly-navy);
+    border-color: #F1F5F9;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled {
+    background-color: #ffffff;
+    background-image: none;
+    border-bottom-color: #EEF1F5;
+    backdrop-filter: none;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled.has-docked-search {
+    border-bottom-color: transparent;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled .brand-logo {
+    color: var(--bedly-navy) !important;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled .nav-link {
+    color: #4B5563 !important;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled .nav-link:hover,
+.navbar-bedly.navbar-hero-top.is-scrolled .nav-link.active {
+    color: #0A1121 !important;
+    background-color: #F3F4F6;
+}
+.navbar-bedly.navbar-hero-top.is-scrolled .navbar-toggler-icon {
+    filter: none;
+}
+
+@keyframes bedlyDockSlideDown {
+    0% {
+        opacity: 0.65;
+        transform: translateY(-10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Kotak Search Bar Terpadu dengan Shadow Halus + Mode Docked Nyambung Navbar */
 .trivago-search-bar {
     background: #ffffff;
     border: 1px solid #D3D8DF;
     border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(10, 17, 33, 0.10);
+    box-shadow: 0 12px 32px rgba(10, 17, 33, 0.18);
+    transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+.trivago-search-bar.is-docked {
+    position: fixed;
+    top: 66px;
+    left: 0;
+    right: 0;
+    z-index: 1020;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid #EEF1F5;
+    border-bottom: 1px solid var(--bedly-border);
+    box-shadow: 0 8px 24px rgba(10, 17, 33, 0.08);
+    padding: 0.42rem 0 !important;
+    animation: bedlyDockSlideDown 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+.trivago-search-bar.is-docked > .row {
+    max-width: 1320px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+.trivago-search-bar.is-docked .search-segment {
+    padding: 0.35rem 0.9rem;
+}
+.trivago-search-bar.is-docked .search-partner-footer {
+    display: none !important;
+}
+.search-partner-footer {
+    border-top: 1px dashed #E5E7EB;
+    padding: 0.55rem 1rem 0.45rem;
+    margin-top: 0.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+}
+.search-partner-footer .partner-logo-img {
+    height: 18px;
+    width: auto;
+    object-fit: contain;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+}
+.search-partner-footer .partner-logo-img:hover {
+    opacity: 1;
+}
+
+/* Voucher & Promo Showcase Ala Traveloka */
+.voucher-section {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--bedly-border);
+}
+.promo-hero-banner {
+    background: linear-gradient(105deg, rgba(10, 17, 33, 0.78) 0%, rgba(15, 23, 42, 0.52) 55%, rgba(10, 17, 33, 0.74) 100%),
+                url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    border-radius: 16px;
+    padding: 1.35rem 1.75rem;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(10, 17, 33, 0.18);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+.promo-banner-year {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #ffffff;
+}
+.promo-banner-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FDE047;
+    margin-top: 0.25rem;
+}
+.promo-mini-ticket {
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--bedly-navy);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    box-shadow: 0 6px 16px rgba(10, 17, 33, 0.16);
+    border-top: 4px solid var(--bedly-coral);
+    text-align: center;
+}
+.promo-ticket-code {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    color: var(--bedly-navy);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+.promo-dest-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+@media (max-width: 991.98px) {
+    .promo-dest-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 575.98px) {
+    .promo-dest-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.promo-dest-card {
+    display: flex;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 155px;
+    box-shadow: 0 6px 18px rgba(10, 17, 33, 0.10);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    background: #fff;
+}
+.promo-dest-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(10, 17, 33, 0.16);
+}
+.promo-dest-photo {
+    width: 54%;
+    height: 100%;
+    object-fit: cover;
+}
+.promo-dest-panel {
+    width: 46%;
+    padding: 0.85rem 0.9rem;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.promo-coupon-badge {
+    background: #ffffff;
+    color: #0A1121;
+    border-radius: 8px;
+    padding: 0.35rem 0.55rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+@media (max-width: 991.98px) {
+    .trivago-search-bar.is-docked {
+        position: static;
+        border-radius: 14px;
+        border: 1px solid #D3D8DF;
+        padding: 0.5rem !important;
+    }
 }
 .search-segment {
     padding: 0.65rem 1rem;
@@ -203,6 +498,9 @@ main {
 }
 
 /* Filter Bar Sticky Berbentuk Pil */
+#hotel-list {
+    scroll-margin-top: 130px;
+}
 .filter-bar-sticky {
     background: #ffffff;
     border-bottom: 1px solid var(--bedly-border);
@@ -236,16 +534,17 @@ main {
     background-color: #F8FAFC;
 }
 
-/* Kartu Perbandingan Hotel ala Trivago */
+/* Kartu Perbandingan Hotel Minimalis & Elegan */
 .trivago-card {
     background: #ffffff;
-    border: 1px solid var(--bedly-border);
-    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
     overflow: hidden;
-    transition: box-shadow 0.2s ease;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 .trivago-card:hover {
-    box-shadow: 0 8px 22px rgba(10, 17, 33, 0.09);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
 }
 .hotel-img-wrap {
     position: relative;
@@ -254,43 +553,110 @@ main {
     overflow: hidden;
 }
 .hotel-img-wrap img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.4s ease;
+}
+.trivago-card:hover .hotel-img-wrap img {
+    transform: scale(1.03);
+}
+.hotel-discount-badge {
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.28rem 0.6rem;
+    border-radius: 8px;
+}
+.hotel-stars {
+    color: #C59B27;
+    font-size: 0.74rem;
+    letter-spacing: 1px;
+}
+.hotel-title-link {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0F172A;
+    text-decoration: none;
+}
+.hotel-title-link:hover {
+    color: var(--bedly-navy-light);
 }
 .rating-pill {
-    background-color: var(--bedly-green);
+    background-color: var(--bedly-navy);
     color: #ffffff;
-    font-weight: 800;
-    font-size: 0.82rem;
-    padding: 0.18rem 0.5rem;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+}
+.hotel-facility-tag {
+    background-color: #F8FAFC;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 0.25rem 0.6rem;
     border-radius: 6px;
 }
 
-/* Kotak Deal Utama Khas Trivago */
+/* Kotak Deal Utama Minimalis */
 .trivago-deal-box {
-    background-color: var(--bedly-green-bg);
-    border: 1px solid var(--bedly-green-border);
-    border-radius: 10px;
-    padding: 0.9rem;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+}
+.deal-label-pill {
+    display: inline-block;
+    background-color: #E2E8F0;
+    color: var(--bedly-navy);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
 }
 .price-strike {
     text-decoration: line-through;
-    color: #7A828E;
+    color: #94A3B8;
     font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
 }
 .price-main {
-    color: #0A1121;
-    font-weight: 800;
-    font-size: 1.4rem;
-    letter-spacing: -0.4px;
+    color: #0F172A;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 1.42rem;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
 }
 .mini-compare-box {
-    background: #F8F9FA;
-    border: 1px solid #E5E7EB;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
     border-radius: 8px;
-    padding: 0.45rem 0.65rem;
-    font-size: 0.78rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.77rem;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+}
+.room-option-card {
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.room-option-card:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
 }
 
 /* Penyesuaian Mobile (< 768px) */
@@ -299,7 +665,10 @@ main {
         height: 195px;
         min-height: 195px;
     }
-    .filter-bar-sticky {
+    #hotel-list {
+    scroll-margin-top: 130px;
+}
+.filter-bar-sticky {
         top: 66px;
     }
     .price-main {

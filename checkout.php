@@ -1,5 +1,6 @@
 <?php
 require_once 'koneksi.php';
+require_once 'mail_helper.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -41,11 +42,11 @@ $t = [
 
     // Step 2: Promo & Pembayaran
     'sec_promo'        => $lang === 'en' ? 'Promo Code' : 'Kode Promo',
-    'promo_hint'       => $lang === 'en' ? 'Use code <strong>BEDLYBARU</strong> for an instant 10% discount.' : 'Gunakan kode <strong>BEDLYBARU</strong> untuk potongan langsung 10%.',
+    'promo_hint'       => $lang === 'en' ? 'Valid codes: <strong>BEDLYBARU</strong> (-10%), <strong>WEEKEND15</strong> (-15%), <strong>LIBURAN150</strong> (-Rp 150rb), <strong>RESORT20</strong> (-20%).' : 'Kode tersedia: <strong>BEDLYBARU</strong> (-10%), <strong>WEEKEND15</strong> (-15%), <strong>LIBURAN150</strong> (-Rp 150rb), <strong>RESORT20</strong> (-20%).',
     'promo_ph'         => $lang === 'en' ? 'Enter promo code...' : 'Masukkan kode promo...',
     'apply_btn'        => $lang === 'en' ? 'Apply' : 'Terapkan',
-    'promo_ok'         => $lang === 'en' ? 'Code BEDLYBARU applied! You saved' : 'Kode BEDLYBARU berhasil dipakai! Hemat',
-    'promo_invalid'    => $lang === 'en' ? 'Invalid promo code. Try entering <strong>BEDLYBARU</strong>.' : 'Kode promo tidak valid. Coba ketik <strong>BEDLYBARU</strong>.',
+    'promo_ok'         => $lang === 'en' ? 'Promo applied! You saved' : 'Kode promo berhasil dipakai! Hemat',
+    'promo_invalid'    => $lang === 'en' ? 'Invalid promo code. Try BEDLYBARU, WEEKEND15, LIBURAN150, or RESORT20.' : 'Kode promo tidak valid. Gunakan BEDLYBARU, WEEKEND15, LIBURAN150, atau RESORT20.',
     'sec_payment'      => $lang === 'en' ? 'Payment Method' : 'Metode Pembayaran',
     'sec_payment_sub'  => $lang === 'en' ? 'Select your preferred payment method below.' : 'Pilih metode pembayaran yang kamu inginkan.',
     'pay_va'           => $lang === 'en' ? 'Virtual Account Transfer' : 'Transfer Virtual Account',
@@ -112,8 +113,10 @@ if (!$hotel) {
     exit;
 }
 
-if ($harga <= 0) {
-    $harga = (int)$hotel['harga_per_malam'];
+$base_harga   = (int)$hotel['harga_per_malam'];
+$valid_prices = [$base_harga, $base_harga + 250000, $base_harga + 600000];
+if (!in_array($harga, $valid_prices, true)) {
+    $harga = $base_harga;
 }
 
 // Ambil email user login untuk prefill
@@ -127,19 +130,39 @@ if ($uq) {
     $user_email = $urow['email'] ?? '';
 }
 
-// Hitung jumlah malam (minimal 1 malam)
-$tgl1  = new DateTime($checkin);
-$tgl2  = new DateTime($checkout);
-$malam = max(1, (int)$tgl1->diff($tgl2)->days);
+// Hitung jumlah malam (minimal 1 malam, aman terhadap input tanggal tidak valid)
+try {
+    $tgl1 = new DateTime($checkin);
+} catch (Exception $e) {
+    $checkin = date('Y-m-d');
+    $tgl1    = new DateTime($checkin);
+}
+try {
+    $tgl2 = new DateTime($checkout);
+} catch (Exception $e) {
+    $checkout = date('Y-m-d', strtotime($checkin . ' +1 day'));
+    $tgl2     = new DateTime($checkout);
+}
 if ($tgl2 <= $tgl1) {
     $checkout = date('Y-m-d', strtotime($checkin . ' +1 day'));
-    $malam = 1;
+    $malam    = 1;
+} else {
+    $malam = max(1, (int)$tgl1->diff($tgl2)->days);
 }
 
 $subtotal    = $harga * $malam * $kamar;
 $promo_input = strtoupper(trim($_POST['kode_promo'] ?? $_GET['promo'] ?? ''));
-$diskon      = ($promo_input === 'BEDLYBARU') ? (int)round($subtotal * 0.10) : 0;
-$total_bayar = $subtotal - $diskon;
+$diskon      = 0;
+if ($promo_input === 'BEDLYBARU') {
+    $diskon = (int)round($subtotal * 0.10);
+} elseif ($promo_input === 'WEEKEND15') {
+    $diskon = (int)round($subtotal * 0.15);
+} elseif ($promo_input === 'LIBURAN150' && $subtotal >= 1000000) {
+    $diskon = 150000;
+} elseif ($promo_input === 'RESORT20') {
+    $diskon = (int)round($subtotal * 0.20);
+}
+$total_bayar = max(0, $subtotal - $diskon);
 
 $error             = '';
 $nama_tamu         = trim($_POST['nama_tamu'] ?? ($_SESSION['user_nama'] ?? ''));
@@ -150,20 +173,23 @@ $metode            = $_POST['metode_pembayaran'] ?? 'Transfer Virtual Account (B
 
 // Proses simpan pesanan ke tabel bookings
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['konfirmasi_pesan'])) {
+    ensure_bedly_features_schema($koneksi);
     if ($nama_tamu === '' || $no_hp === '') {
         $error = $t['err_required'];
     } else {
         $kode_booking = 'BDL-' . date('ymd') . strtoupper(substr(uniqid(), -4));
-        $promo_save   = $diskon > 0 ? 'BEDLYBARU' : null;
+        $promo_save   = $diskon > 0 ? $promo_input : null;
+        $is_pay_hotel = ($metode === 'Bayar di Hotel saat Check-in');
+        $init_status  = $is_pay_hotel ? 'Terkonfirmasi' : 'Menunggu Pembayaran';
 
         $ins = mysqli_prepare(
             $koneksi,
             "INSERT INTO bookings (kode_booking, user_id, hotel_id, tipe_kamar, checkin, checkout, jumlah_kamar, nama_tamu, no_hp, kode_promo, diskon, total_harga, metode_pembayaran, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Terkonfirmasi')"
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         );
         mysqli_stmt_bind_param(
             $ins,
-            'siisssisssiis',
+            'siisssisssiiss',
             $kode_booking,
             $uid,
             $hotel_id,
@@ -176,11 +202,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['konfirmasi_pesan'])) 
             $promo_save,
             $diskon,
             $total_bayar,
-            $metode
+            $metode,
+            $init_status
         );
 
         if (mysqli_stmt_execute($ins)) {
-            header('Location: pesanan.php?booked=' . urlencode($kode_booking));
+            if ($is_pay_hotel) {
+                bedly_send_evoucher_email($koneksi, $kode_booking, $email_tamu, $lang);
+                header('Location: pesanan.php?booked=' . urlencode($kode_booking));
+            } else {
+                header('Location: payment_gateway.php?kode=' . urlencode($kode_booking));
+            }
             exit;
         } else {
             $error = $t['err_failed'];
@@ -757,8 +789,9 @@ function goStep(step) {
 
         const promoCode = document.getElementById('inp_promo').value.trim().toUpperCase();
         const rvPromo   = document.getElementById('rv_promo');
-        if (promoCode === 'BEDLYBARU') {
-            rvPromo.innerHTML = '<span class="text-success">BEDLYBARU (-10%)</span>';
+        const promoRes  = calcPromo(promoCode);
+        if (promoRes.valid && promoRes.diskon > 0) {
+            rvPromo.innerHTML = '<span class="text-success">' + promoCode + ' (' + promoRes.label + ')</span>';
         } else {
             rvPromo.textContent = TXT_PROMO_NON;
         }
@@ -807,6 +840,25 @@ function selectPay(idx) {
     });
 }
 
+function calcPromo(code) {
+    if (code === 'BEDLYBARU') {
+        return { valid: true, diskon: Math.round(SUBTOTAL * 0.10), label: '-10%' };
+    }
+    if (code === 'WEEKEND15') {
+        return { valid: true, diskon: Math.round(SUBTOTAL * 0.15), label: '-15%' };
+    }
+    if (code === 'LIBURAN150') {
+        if (SUBTOTAL < 1000000) {
+            return { valid: false, diskon: 0, msg: 'Kode LIBURAN150 memerlukan minimal transaksi Rp 1.000.000.' };
+        }
+        return { valid: true, diskon: 150000, label: '-Rp 150.000' };
+    }
+    if (code === 'RESORT20') {
+        return { valid: true, diskon: Math.round(SUBTOTAL * 0.20), label: '-20%' };
+    }
+    return { valid: false, diskon: 0, msg: TXT_PROMO_ERR };
+}
+
 function applyPromo() {
     const promoInput = document.getElementById('inp_promo');
     const code       = promoInput.value.trim().toUpperCase();
@@ -824,15 +876,15 @@ function applyPromo() {
         return;
     }
 
-    if (code === 'BEDLYBARU') {
-        const diskon = Math.round(SUBTOTAL * 0.10);
-        const total  = SUBTOTAL - diskon;
-        feedback.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>' + TXT_PROMO_OK + ' ' + formatRupiah(diskon) + '.</span>';
-        discAmt.textContent = '- ' + formatRupiah(diskon);
+    const res = calcPromo(code);
+    if (res.valid) {
+        const total = Math.max(0, SUBTOTAL - res.diskon);
+        feedback.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>' + code + ' (' + res.label + ') — ' + TXT_PROMO_OK + ' ' + formatRupiah(res.diskon) + '.</span>';
+        discAmt.textContent = '- ' + formatRupiah(res.diskon);
         discRow.classList.remove('d-none');
         totalEl.textContent = formatRupiah(total);
     } else {
-        feedback.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>' + TXT_PROMO_ERR + '</span>';
+        feedback.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>' + (res.msg || TXT_PROMO_ERR) + '</span>';
         discRow.classList.add('d-none');
         totalEl.textContent = formatRupiah(SUBTOTAL);
     }

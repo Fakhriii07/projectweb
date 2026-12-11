@@ -20,11 +20,11 @@ $t = [
     'subheading' => $lang === 'en' ? 'Keep your bedly. account secure with a strong password.' : 'Jaga keamanan akun bedly. milikmu dengan kata sandi yang kuat.',
     'old_pass'   => $lang === 'en' ? 'Current Password' : 'Kata Sandi Lama',
     'new_pass'   => $lang === 'en' ? 'New Password' : 'Kata Sandi Baru',
-    'new_ph'     => $lang === 'en' ? 'Minimum 4 characters' : 'Minimal 4 karakter',
+    'new_ph'     => $lang === 'en' ? 'Min. 6 chars, 1 uppercase, 1 number' : 'Min. 6 karakter, 1 huruf besar, 1 angka',
     'save_btn'   => $lang === 'en' ? 'Save New Password' : 'Simpan Kata Sandi',
     'back_home'  => $lang === 'en' ? 'Back to Home' : 'Kembali ke Beranda',
     'err_old'    => $lang === 'en' ? 'Current password is incorrect.' : 'Kata sandi lama tidak sesuai.',
-    'err_short'  => $lang === 'en' ? 'New password must be at least 4 characters.' : 'Kata sandi baru minimal 4 karakter.',
+    'err_short'  => $lang === 'en' ? 'New password must be at least 6 characters and include 1 uppercase letter and 1 number.' : 'Kata sandi baru minimal 6 karakter dan wajib mengandung huruf besar serta angka.',
     'msg_ok'     => $lang === 'en' ? 'Password updated successfully.' : 'Kata sandi berhasil diperbarui.',
 ];
 
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$user || !password_verify($lama, $user['password'])) {
         $error = $t['err_old'];
-    } elseif (strlen($baru) < 4) {
+    } elseif (!bedly_validate_password($baru)) {
         $error = $t['err_short'];
     } else {
         $hash = password_hash($baru, PASSWORD_DEFAULT);

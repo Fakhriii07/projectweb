@@ -40,7 +40,7 @@ if (isset($_GET['toggle'])) {
     }
 
     $back = $_GET['back'] ?? 'favorit.php';
-    if (strpos($back, 'http') === 0 || strpos($back, '//') === 0) {
+    if (stripos($back, 'http') === 0 || strpos($back, '//') === 0) {
         $back = 'favorit.php';
     }
     header('Location: ' . $back);

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/_auth.php';
+/** @var mysqli $koneksi */
 
 $t = [
     'page_title'     => ($lang === 'en' ? 'Manage Hotels' : 'Kelola Hotel') . ' – Admin bedly.',
@@ -168,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Data form tambah/edit
 $form_hotel = [
-    'id'              => 0,
+    'id'              => $edit_id,
     'nama_hotel'      => $_POST['nama_hotel'] ?? '',
     'kota'            => $_POST['kota'] ?? '',
     'alamat'          => $_POST['alamat'] ?? '',
