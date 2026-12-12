@@ -85,23 +85,24 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
         ]);
 
         $errMsg = '';
+        $isDirectSsl = ((int)BEDLY_SMTP_PORT === 465);
+        $scheme = $isDirectSsl ? 'ssl://' : 'tcp://';
         $fp = @stream_socket_client(
-            'tcp://' . $smtpIp . ':' . BEDLY_SMTP_PORT,
+            $scheme . $smtpIp . ':' . (int)BEDLY_SMTP_PORT,
             $errno,
             $errstr,
-            4,
+            6,
             STREAM_CLIENT_CONNECT,
             $ctx
         );
 
-        $isDirectSsl = false;
-        if (!$fp) {
+        if (!$fp && !$isDirectSsl) {
             // Fallback ke SSL port 465 jika port 587 terblokir
             $fp = @stream_socket_client(
                 'ssl://' . $smtpIp . ':465',
                 $errno,
                 $errstr,
-                4,
+                6,
                 STREAM_CLIENT_CONNECT,
                 $ctx
             );
@@ -138,10 +139,11 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
                     && bedly_smtp_cmd($fp, base64_encode(BEDLY_SMTP_PASS), '235')
                 ) {
                     $from = BEDLY_SMTP_USER;
+                    $fromDomain = substr(strrchr($from, '@') ?: '@bedly.my.id', 1);
                     bedly_smtp_cmd($fp, "MAIL FROM:<{$from}>", '250');
                     bedly_smtp_cmd($fp, "RCPT TO:<{$to_email}>", '250');
                     if (bedly_smtp_cmd($fp, 'DATA', '354')) {
-                        $msgId    = '<' . bin2hex(random_bytes(8)) . '@bedly.id>';
+                        $msgId    = '<' . bin2hex(random_bytes(8)) . '@' . $fromDomain . '>';
                         $headers  = "Date: " . date('r') . "\r\n";
                         $headers .= "Message-ID: {$msgId}\r\n";
                         $headers .= "From: " . BEDLY_MAIL_NAME . " <{$from}>\r\n";
