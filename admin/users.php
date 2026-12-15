@@ -335,7 +335,7 @@ include __DIR__ . '/_header.php';
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <?php if (!$is_self): ?>
-                                        <form method="POST" action="users.php" class="d-inline" onsubmit="return confirm(<?= json_encode($t['confirm_del']) ?>)">
+                                        <form method="POST" action="users.php" class="d-inline" data-confirm="<?= htmlspecialchars($t['confirm_del']) ?>">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                                             <input type="hidden" name="post_action" value="delete">
                                             <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">

@@ -21,11 +21,9 @@ $t = [
     'err_invalid'    => $lang === 'en' ? 'Verification code is invalid or has expired. Please check or request a new code below.' : 'Kode verifikasi salah atau sudah kedaluwarsa. Silakan periksa kembali atau kirim ulang kode baru.',
     'pending_desc'   => $lang === 'en' ? 'Enter the 6-digit verification code sent to:' : 'Masukkan kode verifikasi 6 digit yang dikirim ke email:',
     'smtp_sent'      => $lang === 'en' ? 'Verification code email has been sent. Please check your inbox or spam folder.' : 'Email berisi kode verifikasi 6 digit telah dikirim. Silakan cek kotak masuk atau folder spam.',
+    'smtp_fail'      => $lang === 'en' ? 'Failed to send verification email. Please try resending the code below.' : 'Gagal mengirim email verifikasi. Silakan coba kirim ulang kode di bawah.',
     'code_label'     => $lang === 'en' ? '6-Digit Verification Code' : 'Kode Verifikasi (6 Digit)',
     'verify_btn'     => $lang === 'en' ? 'Verify Account' : 'Verifikasi Akun',
-    'local_sim_note' => $lang === 'en'
-        ? 'Localhost / SMTP Preview (SMTP unavailable): Use this verification code:'
-        : 'Simulasi Kotak Masuk (jika SMTP tidak tersedia): Gunakan kode verifikasi berikut:',
     'resend_lbl'     => $lang === 'en' ? 'Didn\'t receive the code? Resend verification code:' : 'Belum menerima kode? Kirim ulang kode verifikasi:',
     'resend_btn'     => $lang === 'en' ? 'Resend Code' : 'Kirim Ulang Kode',
     'already_ok'     => $lang === 'en' ? 'This email is already verified. Please log in.' : 'Email ini sudah terverifikasi. Silakan langsung masuk.',
@@ -34,7 +32,6 @@ $t = [
 
 $status       = '';
 $message      = '';
-$preview_code = $_SESSION['pending_verify_code'] ?? '';
 $email_hint   = trim($_GET['email'] ?? ($_SESSION['pending_verify_email'] ?? ''));
 $sent_mode    = $_SESSION['pending_verify_mode'] ?? '';
 
@@ -125,10 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_email'])) {
         $mail_res   = bedly_send_verification_email($resend_email, $u['nama'], $new_code, $verify_url, $lang);
 
         $_SESSION['pending_verify_email'] = $resend_email;
-        $_SESSION['pending_verify_code']  = $new_code;
         $_SESSION['pending_verify_mode']  = $mail_res['mode'];
 
-        $preview_code = $new_code;
         $sent_mode    = $mail_res['mode'];
         $status       = 'pending';
     }
@@ -176,10 +171,9 @@ include 'navbar.php';
                             <div class="alert alert-success small rounded-3">
                                 <i class="bi bi-send-check me-1"></i><?= $t['smtp_sent'] ?>
                             </div>
-                        <?php elseif ($preview_code !== ''): ?>
-                            <div class="bg-light border rounded-3 p-3 mb-3 small">
-                                <div class="text-muted mb-1"><i class="bi bi-inbox me-1"></i><?= $t['local_sim_note'] ?></div>
-                                <div class="fs-4 fw-bold font-monospace text-dark" style="letter-spacing: 6px;"><?= htmlspecialchars($preview_code) ?></div>
+                        <?php elseif ($sent_mode !== ''): ?>
+                            <div class="alert alert-warning small rounded-3">
+                                <i class="bi bi-exclamation-triangle me-1"></i><?= $t['smtp_fail'] ?>
                             </div>
                         <?php endif; ?>
                     <?php endif; ?>

@@ -69,7 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mail_res   = bedly_send_verification_email($email, $nama, $verify_code, $verify_url, $lang);
 
                 $_SESSION['pending_verify_email'] = $email;
-                $_SESSION['pending_verify_code']  = $verify_code;
                 $_SESSION['pending_verify_mode']  = $mail_res['mode'];
 
                 header('Location: verify.php?email=' . urlencode($email));

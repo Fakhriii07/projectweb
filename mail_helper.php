@@ -177,8 +177,7 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
         return ['sent' => false, 'mode' => 'smtp_failed', 'error' => $errMsg];
     }
 
-    // Fallback simulasi lokal (untuk WAMP localhost tanpa server SMTP)
-    return ['sent' => false, 'mode' => 'local_preview'];
+    return ['sent' => false, 'mode' => 'smtp_failed', 'error' => 'Konfigurasi SMTP belum diisi.'];
 }
 
 function bedly_send_verification_email(string $to_email, string $to_name, string $verify_code, string $verify_url = '', string $lang = 'id'): array {

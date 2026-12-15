@@ -198,7 +198,7 @@ include __DIR__ . '/_header.php';
                                 </form>
                             </td>
                             <td class="text-end pe-4">
-                                <form method="POST" action="<?= htmlspecialchars($back_url) ?>" class="d-inline" onsubmit="return confirm(<?= json_encode($t['confirm_del']) ?>)">
+                                <form method="POST" action="<?= htmlspecialchars($back_url) ?>" class="d-inline" data-confirm="<?= htmlspecialchars($t['confirm_del']) ?>">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                                     <input type="hidden" name="post_action" value="delete">
                                     <input type="hidden" name="booking_id" value="<?= (int)$b['id'] ?>">

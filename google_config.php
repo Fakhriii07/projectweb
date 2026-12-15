@@ -1,5 +1,4 @@
 <?php
-// Konfigurasi Google OAuth 2.0 (isi Client ID & Client Secret dari Google Cloud Console)
 require_once __DIR__ . '/mail_helper.php';
 
 if (!defined('BEDLY_GOOGLE_CLIENT_ID')) {

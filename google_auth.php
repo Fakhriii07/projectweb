@@ -106,23 +106,6 @@ if (bedly_google_enabled() && !isset($_GET['code']) && $error === '') {
     exit;
 }
 
-// 3. Mode Demo / Sandbox Lokal (jika Client ID Google Cloud belum diisi)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sandbox_google_email'])) {
-    if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
-        $error = 'Sesi tidak valid.';
-    } else {
-        $gEmail = trim($_POST['sandbox_google_email']);
-        $gName  = trim($_POST['sandbox_google_name'] ?? '');
-        if (!filter_var($gEmail, FILTER_VALIDATE_EMAIL) || $gName === '') {
-            $error = 'Masukkan nama dan email Google yang valid.';
-        } else {
-            bedly_oauth_login_user($koneksi, $gEmail, $gName);
-            header('Location: index.php');
-            exit;
-        }
-    }
-}
-
 $page_title = 'Google OAuth – bedly.';
 include 'navbar.php';
 ?>
@@ -137,31 +120,12 @@ include 'navbar.php';
             </div>
         </div>
 
-        <?php if ($error !== ''): ?>
-            <div class="alert alert-danger small rounded-3"><?= htmlspecialchars($error) ?></div>
-        <?php endif; ?>
-
-        <div class="alert alert-light border small text-muted mb-4">
-            <strong>Status Konfigurasi:</strong> Client ID Google Cloud belum diisi di <code>google_config.php</code> (Redirect URI: <code><?= htmlspecialchars(bedly_google_redirect_uri()) ?></code>). Anda dapat mengisi Client ID/Secret untuk OAuth live, atau gunakan simulasi akun Google di bawah ini untuk demo lokal.
+        <div class="alert alert-danger small rounded-3 mb-4">
+            <?= $error !== '' ? htmlspecialchars($error) : 'Login Google belum dikonfigurasi pada server ini.' ?>
         </div>
 
-        <form method="POST" action="google_auth.php">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(bedly_csrf_token()) ?>">
-            <div class="mb-3">
-                <label class="form-label small fw-semibold">Nama Akun Google</label>
-                <input type="text" name="sandbox_google_name" class="form-control" value="Muhammad Fakhri" required>
-            </div>
-            <div class="mb-4">
-                <label class="form-label small fw-semibold">Email Google</label>
-                <input type="email" name="sandbox_google_email" class="form-control" value="fakhriabdullah743@gmail.com" required>
-            </div>
-            <button type="submit" class="btn btn-navy w-100 py-2 rounded-3 fw-semibold mb-3">
-                Lanjutkan sebagai Akun Google
-            </button>
-        </form>
-
         <div class="text-center small">
-            <a href="login.php" class="text-muted text-decoration-none">Kembali ke halaman masuk</a>
+            <a href="login.php" class="btn btn-navy w-100 py-2 rounded-3 fw-semibold">Kembali ke halaman masuk</a>
         </div>
     </div>
 </main>

@@ -385,7 +385,7 @@ include __DIR__ . '/_header.php';
                                     <a href="hotels.php?action=edit&id=<?= (int)$h['id'] ?>" class="btn btn-sm btn-navy rounded-3 me-1" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <form method="POST" action="hotels.php" class="d-inline" onsubmit="return confirm(<?= json_encode($t['confirm_del']) ?>)">
+                                    <form method="POST" action="hotels.php" class="d-inline" data-confirm="<?= htmlspecialchars($t['confirm_del']) ?>">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
                                         <input type="hidden" name="post_action" value="delete">
                                         <input type="hidden" name="hotel_id" value="<?= (int)$h['id'] ?>">
