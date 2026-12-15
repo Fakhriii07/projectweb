@@ -4,6 +4,36 @@ ensure_bedly_features_schema($koneksi);
 
 $selected_uid = (int)($_GET['uid'] ?? 0);
 
+// Hapus seluruh percakapan user
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_thread_uid'])) {
+    if (!admin_verify_csrf()) {
+        admin_redirect('bantuan.php', 'Token sesi tidak valid.', 'danger');
+    }
+    $target_uid = (int)$_POST['delete_thread_uid'];
+    if ($target_uid > 0) {
+        $del = mysqli_prepare($koneksi, "DELETE FROM support_chats WHERE user_id = ?");
+        mysqli_stmt_bind_param($del, 'i', $target_uid);
+        mysqli_stmt_execute($del);
+    }
+    admin_redirect('bantuan.php', $lang === 'en' ? 'Conversation deleted.' : 'Seluruh percakapan berhasil dihapus.', 'success');
+}
+
+// Hapus satu pesan tertentu
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_msg_id'])) {
+    $thread_uid = (int)($_POST['thread_uid'] ?? 0);
+    $back = $thread_uid > 0 ? ('bantuan.php?uid=' . $thread_uid) : 'bantuan.php';
+    if (!admin_verify_csrf()) {
+        admin_redirect($back, 'Token sesi tidak valid.', 'danger');
+    }
+    $msg_id = (int)$_POST['delete_msg_id'];
+    if ($msg_id > 0) {
+        $del = mysqli_prepare($koneksi, "DELETE FROM support_chats WHERE id = ?");
+        mysqli_stmt_bind_param($del, 'i', $msg_id);
+        mysqli_stmt_execute($del);
+    }
+    admin_redirect($back, $lang === 'en' ? 'Message deleted.' : 'Pesan berhasil dihapus.', 'success');
+}
+
 // Kirim balasan admin
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_uid'], $_POST['message'])) {
     if (!admin_verify_csrf()) {
@@ -107,9 +137,19 @@ include __DIR__ . '/_header.php';
                         <div class="fw-bold small text-dark"><?= htmlspecialchars($active_user['nama']) ?></div>
                         <div class="text-muted" style="font-size:0.76rem;"><?= htmlspecialchars($active_user['email']) ?></div>
                     </div>
-                    <a href="bantuan.php?uid=<?= $selected_uid ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                    </a>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="bantuan.php?uid=<?= $selected_uid ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                        </a>
+                        <form method="POST" action="bantuan.php" class="d-inline"
+                              data-confirm="<?= htmlspecialchars($lang === 'en' ? 'Delete this entire conversation permanently?' : 'Hapus seluruh riwayat chat dengan pelanggan ini?') ?>">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+                            <input type="hidden" name="delete_thread_uid" value="<?= $selected_uid ?>">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                <i class="bi bi-trash me-1"></i><?= $lang === 'en' ? 'Delete Chat' : 'Hapus Chat' ?>
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
                 <div id="adminChatBox" class="p-4 d-flex flex-column gap-3" style="height: 360px; overflow-y: auto; background: #F8FAFC;">
@@ -117,9 +157,20 @@ include __DIR__ . '/_header.php';
                         $isAdm = $m['sender_role'] === 'admin';
                     ?>
                         <div class="d-flex flex-column <?= $isAdm ? 'align-items-end' : 'align-items-start' ?>">
-                            <div class="small text-muted mb-1" style="font-size:0.72rem;">
-                                <?= $isAdm ? '<strong>Admin</strong>' : htmlspecialchars($active_user['nama']) ?>
-                                &middot; <?= date('d M H:i', strtotime($m['created_at'])) ?>
+                            <div class="small text-muted mb-1 d-flex align-items-center gap-2" style="font-size:0.72rem;">
+                                <span>
+                                    <?= $isAdm ? '<strong>Admin</strong>' : htmlspecialchars($active_user['nama']) ?>
+                                    &middot; <?= date('d M H:i', strtotime($m['created_at'])) ?>
+                                </span>
+                                <form method="POST" action="bantuan.php?uid=<?= $selected_uid ?>" class="d-inline"
+                                      data-confirm="<?= htmlspecialchars($lang === 'en' ? 'Delete this message?' : 'Hapus pesan ini?') ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
+                                    <input type="hidden" name="delete_msg_id" value="<?= (int)$m['id'] ?>">
+                                    <input type="hidden" name="thread_uid" value="<?= $selected_uid ?>">
+                                    <button type="submit" class="btn btn-link p-0 text-danger text-decoration-none" style="font-size:0.75rem;" title="<?= $lang === 'en' ? 'Delete message' : 'Hapus pesan' ?>">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </div>
                             <div class="px-3 py-2 rounded-4 small shadow-sm"
                                  style="max-width:78%; <?= $isAdm ? 'background:var(--bedly-navy);color:#fff;' : 'background:#fff;border:1px solid #E2E8F0;' ?>">
