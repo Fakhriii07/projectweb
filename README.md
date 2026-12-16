@@ -1,4 +1,4 @@
-# bedly. — Platform Pemesanan & Perbandingan Harga Hotel
+# bedly. - Platform Pemesanan & Perbandingan Harga Hotel
 
 **bedly.** adalah aplikasi web pemesanan dan perbandingan harga hotel berbasis **PHP Native** dan **MySQL** yang dirancang dengan antarmuka modern, responsif, dan mendukung multi-bahasa (**Indonesia / Inggris**). Aplikasi ini mempermudah pengguna dalam mencari, membandingkan, memesan kamar hotel, hingga menerima E-Voucher resmi dengan QR Code, sekaligus menyediakan portal pengajuan mitra properti dan panel admin terpusat.
 
