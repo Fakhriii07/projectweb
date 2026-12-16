@@ -15,12 +15,10 @@ $checkout = $_GET['checkout'] ?? date('Y-m-d', strtotime('+1 day'));
 $tamu     = max(1, (int)($_GET['tamu'] ?? 2));
 $kamar    = max(1, (int)($_GET['kamar'] ?? 1));
 
-// Pastikan tanggal checkout minimal +1 hari dari checkin
 if (strtotime($checkout) <= strtotime($checkin)) {
     $checkout = date('Y-m-d', strtotime($checkin . ' +1 day'));
 }
 
-// Ambil detail hotel dari database
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM hotels WHERE id = ? LIMIT 1");
 mysqli_stmt_bind_param($stmt, 'i', $hotel_id);
 mysqli_stmt_execute($stmt);
@@ -78,7 +76,6 @@ if ($rev_res) {
     $reviews_list = mysqli_fetch_all($rev_res, MYSQLI_ASSOC);
 }
 
-// Cek status favorit
 $fav_ids = [];
 if (isset($_SESSION['user_id'])) {
     $uid = (int)$_SESSION['user_id'];
@@ -93,7 +90,6 @@ if (isset($_SESSION['user_id'])) {
 }
 $is_fav = in_array((int)$hotel['id'], $fav_ids, true);
 
-// Kamus teks ID / EN
 $t = [
     'back_search'    => $lang === 'en' ? 'Back to Search Results' : 'Kembali ke Hasil Pencarian',
     'nav_overview'   => $lang === 'en' ? 'Overview & Amenities' : 'Penjelasan & Fasilitas',
@@ -107,12 +103,10 @@ $t = [
     'per_night'      => $lang === 'en' ? 'per night' : 'per malam',
     'select_room_cta'=> $lang === 'en' ? 'Select Room' : 'Pilih Kamar',
 
-    // Section Penjelasan Hotel
     'about_title'    => $lang === 'en' ? 'About This Property' : 'Penjelasan Hotel',
     'facilities_lbl' => $lang === 'en' ? 'Popular Amenities' : 'Fasilitas Unggulan',
     'checkin_policy' => $lang === 'en' ? 'Check-in from 14:00 | Check-out before 12:00' : 'Check-in mulai 14:00 | Check-out sebelum 12:00',
 
-    // Section Jenis Kamar
     'rooms_title'    => $lang === 'en' ? 'Choose Your Room Type' : 'Pilih Jenis Kamar',
     'rooms_sub'      => $lang === 'en' ? 'Prices include taxes and free cancellation.' : 'Harga sudah termasuk pajak dan bebas pembatalan.',
     'update_dates'   => $lang === 'en' ? 'Update Stay' : 'Perbarui Jadwal',
@@ -123,7 +117,6 @@ $t = [
     'book_now'       => $lang === 'en' ? 'Book & Checkout' : 'Pesan & Checkout',
     'compare_other'  => $lang === 'en' ? 'Other sites:' : 'Situs lain:',
 
-    // Paket Kamar
     'room_sup_name'  => $lang === 'en' ? 'Superior Room (Room Only)' : 'Superior Room (Tanpa Sarapan)',
     'room_sup_desc'  => $lang === 'en' ? '28 m² | 1 Queen Bed | City View | Free WiFi' : '28 m² | 1 Kasur Queen | Pemandangan Kota | WiFi Gratis',
     'room_dlx_name'  => $lang === 'en' ? 'Deluxe Room + Breakfast for 2' : 'Deluxe Room + Sarapan 2 Orang',
@@ -134,7 +127,6 @@ $t = [
     'badge_popular'  => $lang === 'en' ? 'Most Popular' : 'Paling Laris',
     'badge_luxury'   => $lang === 'en' ? 'Suite' : 'Mewah',
 
-    // Section Lokasi
     'loc_title'      => $lang === 'en' ? 'Hotel Location' : 'Lokasi Hotel',
     'open_gmaps'     => $lang === 'en' ? 'Open in Google Maps' : 'Buka di Google Maps',
     'nearby_title'   => $lang === 'en' ? 'Area Highlights' : 'Info Sekitar Lokasi',
@@ -142,7 +134,6 @@ $t = [
     'nearby_2'       => $lang === 'en' ? '24-hour airport & taxi pickup point available' : 'Tersedia titik jemput taksi & bandara 24 jam',
     'nearby_3'       => $lang === 'en' ? 'Close to shopping centers and local attractions' : 'Dekat dengan pusat perbelanjaan dan destinasi wisata',
 
-    // Section Ulasan
     'rev_title'      => $lang === 'en' ? 'Verified Guest Reviews' : 'Ulasan Tamu Terverifikasi',
     'based_on'       => $lang === 'en' ? 'Based on' : 'Berdasarkan',
     'rev_1'          => $lang === 'en' ? 'Spacious room, very clean bathroom, and super friendly staff.' : 'Kamarnya luas, kamar mandi sangat bersih, dan stafnya ramah.',
@@ -174,7 +165,6 @@ $rating_text = $hotel['rating'] >= 9.0
     ? ($lang === 'en' ? 'Excellent' : 'Luar Biasa')
     : ($lang === 'en' ? 'Very Good' : 'Sangat Bagus');
 
-// Daftar pilihan jenis kamar
 $daftar_kamar = [
     [
         'nama'      => $t['room_sup_name'],
@@ -213,7 +203,7 @@ include 'navbar.php';
 ?>
 
 <main class="container my-4">
-    <!-- Breadcrumb & Tombol Kembali -->
+
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <a href="index.php?q=<?= urlencode($hotel['kota']) ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&tamu=<?= $tamu ?>&kamar=<?= $kamar ?>"
            class="text-decoration-none small fw-semibold" style="color: var(--bedly-navy);">
@@ -226,7 +216,6 @@ include 'navbar.php';
         </div>
     </div>
 
-    <!-- HEADER & FOTO UTAMA HOTEL -->
     <section class="bg-white border rounded-4 overflow-hidden shadow-sm mb-4">
         <div class="row g-0">
             <div class="col-12 col-lg-7 position-relative" style="min-height: 320px; max-height: 420px;">
@@ -292,7 +281,6 @@ include 'navbar.php';
         </div>
     </section>
 
-    <!-- 1. PENJELASAN HOTEL & FASILITAS -->
     <section id="penjelasan" class="bg-white border rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
             <h2 class="h5 fw-bold mb-0" style="color: var(--bedly-navy);">
@@ -317,7 +305,6 @@ include 'navbar.php';
         </div>
     </section>
 
-    <!-- 2. PILIHAN JENIS KAMAR & TOMBOL CHECKOUT -->
     <section id="jenis-kamar" class="bg-white border rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div>
@@ -328,7 +315,6 @@ include 'navbar.php';
             </div>
         </div>
 
-        <!-- Bar Ubah Tanggal & Jumlah Kamar -->
         <form method="GET" action="detail.php#jenis-kamar" class="bg-light border rounded-3 p-3 mb-4">
             <input type="hidden" name="id" value="<?= $hotel['id'] ?>">
             <div class="row g-2 align-items-end">
@@ -366,7 +352,6 @@ include 'navbar.php';
             </div>
         </form>
 
-        <!-- Daftar Kartu Tipe Kamar -->
         <div class="d-flex flex-column gap-3">
             <?php foreach ($daftar_kamar as $dk): ?>
                 <div class="room-option-card p-3 p-md-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
@@ -390,7 +375,6 @@ include 'navbar.php';
         </div>
     </section>
 
-    <!-- 3. LOKASI & PETA -->
     <section id="lokasi" class="bg-white border rounded-4 p-4 mb-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
             <div>
@@ -412,7 +396,6 @@ include 'navbar.php';
         </div>
     </section>
 
-    <!-- 4. ULASAN TAMU -->
     <section id="ulasan" class="bg-white border rounded-4 p-4">
         <h2 class="h5 fw-bold mb-3" style="color: var(--bedly-navy);">
             <i class="bi bi-chat-square-quote-fill text-warning me-2"></i><?= $t['rev_title'] ?>
@@ -458,7 +441,6 @@ include 'navbar.php';
             </div>
         </div>
 
-        <!-- Form Tambah Ulasan Pelanggan -->
         <div class="border-top pt-3">
             <h3 class="h6 fw-bold mb-2" style="color: var(--bedly-navy);">
                 <i class="bi bi-pencil-square me-1"></i><?= $lang === 'en' ? 'Write a Review' : 'Tulis Ulasan Anda' ?>

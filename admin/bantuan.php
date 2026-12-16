@@ -4,7 +4,6 @@ ensure_bedly_features_schema($koneksi);
 
 $selected_uid = (int)($_GET['uid'] ?? 0);
 
-// Hapus seluruh percakapan user
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_thread_uid'])) {
     if (!admin_verify_csrf()) {
         admin_redirect('bantuan.php', 'Token sesi tidak valid.', 'danger');
@@ -18,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_thread_uid']))
     admin_redirect('bantuan.php', $lang === 'en' ? 'Conversation deleted.' : 'Seluruh percakapan berhasil dihapus.', 'success');
 }
 
-// Hapus satu pesan tertentu
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_msg_id'])) {
     $thread_uid = (int)($_POST['thread_uid'] ?? 0);
     $back = $thread_uid > 0 ? ('bantuan.php?uid=' . $thread_uid) : 'bantuan.php';
@@ -34,7 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_msg_id'])) {
     admin_redirect($back, $lang === 'en' ? 'Message deleted.' : 'Pesan berhasil dihapus.', 'success');
 }
 
-// Kirim balasan admin
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_uid'], $_POST['message'])) {
     if (!admin_verify_csrf()) {
         admin_set_flash('Token sesi tidak valid.', 'danger');
@@ -55,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reply_uid'], $_POST['
     }
 }
 
-// Daftar percakapan user
 $threads_sql = "SELECT u.id, u.nama, u.email,
                        MAX(c.created_at) AS last_at,
                        SUM(CASE WHEN c.sender_role = 'user' AND c.is_read = 0 THEN 1 ELSE 0 END) AS unread_count
@@ -101,7 +97,7 @@ include __DIR__ . '/_header.php';
 </div>
 
 <div class="row g-3">
-    <!-- Daftar User -->
+
     <div class="col-12 col-lg-4">
         <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
             <div class="p-3 border-bottom fw-bold small text-uppercase text-muted">
@@ -128,7 +124,6 @@ include __DIR__ . '/_header.php';
         </div>
     </div>
 
-    <!-- Thread Chat Aktif -->
     <div class="col-12 col-lg-8">
         <div class="bg-white border rounded-4 overflow-hidden shadow-sm">
             <?php if ($active_user): ?>

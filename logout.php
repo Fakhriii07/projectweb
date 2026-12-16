@@ -3,7 +3,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Simpan pilihan bahasa terakhir sebelum sesi dihapus
 $saved_lang = $_SESSION['lang'] ?? 'id';
 
 session_unset();

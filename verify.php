@@ -35,7 +35,6 @@ $message      = '';
 $email_hint   = trim($_GET['email'] ?? ($_SESSION['pending_verify_email'] ?? ''));
 $sent_mode    = $_SESSION['pending_verify_mode'] ?? '';
 
-// 1. Proses input kode verifikasi 6 digit (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_code'])) {
     $v_email = trim($_POST['verify_email'] ?? '');
     $v_code  = trim($_POST['verify_code'] ?? '');
@@ -69,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify_code'])) {
     }
 }
 
-// 2. Dukungan kompatibilitas jika ada klik tautan lama (?token=...)
 $token = trim($_GET['token'] ?? '');
 if ($status === '' && $token !== '') {
     $st = mysqli_prepare(
@@ -95,7 +93,6 @@ if ($status === '' && $token !== '') {
     }
 }
 
-// 3. Proses kirim ulang kode verifikasi
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_email'])) {
     $resend_email = trim($_POST['resend_email']);
     $email_hint   = $resend_email;
@@ -178,7 +175,6 @@ include 'navbar.php';
                         <?php endif; ?>
                     <?php endif; ?>
 
-                    <!-- Form Input Kode Verifikasi 6 Digit -->
                     <form method="POST" action="verify.php" class="mb-4">
                         <div class="mb-3">
                             <label class="form-label small fw-semibold">Email</label>

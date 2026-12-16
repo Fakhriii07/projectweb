@@ -24,7 +24,6 @@ if (isset($_GET['restart'])) {
     exit;
 }
 
-// Tahap 1: Minta OTP Reset Password via Email
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_otp'])) {
     if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
         $error = 'Sesi tidak valid. Silakan muat ulang halaman.';
@@ -61,7 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_otp'])) {
     }
 }
 
-// Tahap 2: Verifikasi OTP 6 Digit & Simpan Kata Sandi Baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_reset'])) {
     if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
         $error = 'Sesi tidak valid. Silakan muat ulang halaman.';

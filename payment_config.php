@@ -1,5 +1,4 @@
 <?php
-// Konfigurasi Payment Gateway Bedly (Midtrans Snap Sandbox opsional + BedlyPay Sandbox lokal)
 
 if (!defined('BEDLY_PAYMENT_SECRET')) {
     define('BEDLY_PAYMENT_SECRET', getenv('BEDLY_PAYMENT_SECRET') ?: 'bedly-pay-sandbox-secret-2026');

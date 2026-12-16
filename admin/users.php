@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/_auth.php';
-/** @var mysqli $koneksi */
 
 $t = [
     'page_title'    => ($lang === 'en' ? 'Manage Users' : 'Kelola Pengguna') . ' – Admin bedly.',

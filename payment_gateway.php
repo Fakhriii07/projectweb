@@ -191,7 +191,6 @@ $t = [
             </div>
         <?php endif; ?>
 
-        <!-- Header Bar -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
                 <h1 class="h4 fw-bold mb-1" style="color: var(--bedly-navy);"><?= $t['heading'] ?></h1>
@@ -204,7 +203,7 @@ $t = [
         </div>
 
         <div class="row g-4 align-items-start">
-            <!-- KOLOM KIRI: INSTRUKSI & TOMBOL BAYAR -->
+
             <div class="col-12 col-lg-7">
                 <div class="gw-card p-4">
                     <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
@@ -297,7 +296,6 @@ $t = [
                 </div>
             </div>
 
-            <!-- KOLOM KANAN: RINGKASAN PESANAN -->
             <div class="col-12 col-lg-5">
                 <div class="gw-card p-4">
                     <h2 class="h6 fw-bold mb-3" style="color: var(--bedly-navy);"><?= $t['summary'] ?></h2>

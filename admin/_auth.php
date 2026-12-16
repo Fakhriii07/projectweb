@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../koneksi.php';
-/** @var mysqli $koneksi */
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -11,7 +10,6 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
 }
 $lang = $_SESSION['lang'] ?? 'id';
 
-// Wajib login sebagai admin
 if (!isset($_SESSION['user_id'])) {
     header('Location: ../login.php?redirect=' . urlencode('admin/index.php'));
     exit;

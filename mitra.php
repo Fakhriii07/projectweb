@@ -18,7 +18,6 @@ $success = isset($_GET['submitted'])
         : 'Pengajuan properti mitra berhasil dikirim! Tim Market Manager (Admin) kami akan memverifikasi data dan dokumen Anda.')
     : '';
 
-// Proses pengajuan mitra properti (wajib login)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_mitra'])) {
     if (!isset($_SESSION['user_id'])) {
         header('Location: login.php?redirect=mitra.php');
@@ -106,7 +105,6 @@ $page_title = ($lang === 'en' ? 'Partner Portal (Mitra)' : 'Portal Mitra Akomoda
 include 'navbar.php';
 ?>
 
-<!-- HERO SPLIT ALA TRAVELOKA PARTNER (Putih Bersih + Foto Pemandangan di Kanan) -->
 <style>
 @keyframes partnerFadeUp {
     from { opacity: 0; transform: translateY(14px); }
@@ -163,7 +161,6 @@ include 'navbar.php';
     </div>
 </section>
 
-<!-- BAR MITRA MELAYANG (Sama seperti di Dashboard) -->
 <?php
 $mitra_logos = [
     ['nama' => 'Booking.com', 'logo' => 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Booking.com_logo2.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'],
@@ -188,7 +185,6 @@ $mitra_logos = [
     </div>
 </div>
 
-<!-- PENJELASAN KENAPA JADI MITRA + ALUR KEMITRAAN -->
 <section id="tentang-mitra" class="container my-5" style="max-width: 1020px;">
     <div class="row g-4 align-items-center mb-5">
         <div class="col-12 col-lg-5">
@@ -229,7 +225,6 @@ $mitra_logos = [
         </div>
     </div>
 
-    <!-- Penjelasan Alur 5 Langkah -->
     <div class="bg-white border rounded-4 p-4 mb-5">
         <h3 class="h6 fw-bold mb-3" style="color: var(--bedly-navy);">
             Alur Pendaftaran Mitra Akomodasi (Hotel, Vila, Apartemen, Homestay)
@@ -277,7 +272,6 @@ $mitra_logos = [
         <div class="alert alert-danger rounded-3"><i class="bi bi-exclamation-triangle-fill me-2"></i><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <!-- FORM PENDAFTARAN MITRA -->
     <section id="form-mitra" class="bg-white border rounded-4 p-4 p-md-5 shadow-sm mb-5">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 mb-4 border-bottom">
             <div>
@@ -391,7 +385,6 @@ $mitra_logos = [
         <?php endif; ?>
     </section>
 
-    <!-- RIWAYAT PENGAJUAN MITRA SAYA -->
     <?php if (isset($_SESSION['user_id'])): ?>
         <section id="riwayat-mitra">
             <h2 class="h5 fw-bold mb-3" style="color: var(--bedly-navy);">Status Pengajuan &amp; Properti Mitra Saya</h2>

@@ -43,7 +43,6 @@ function bedly_oauth_login_user(mysqli $koneksi, string $email, string $nama): v
 
 $error = '';
 
-// 1. Callback dari Google OAuth 2.0 (?code=...&state=...)
 if (isset($_GET['code']) && bedly_google_enabled()) {
     $state = $_GET['state'] ?? '';
     if (!hash_equals($_SESSION['google_oauth_state'] ?? '', $state)) {
@@ -90,7 +89,6 @@ if (isset($_GET['code']) && bedly_google_enabled()) {
     }
 }
 
-// 2. Jika Google Client ID & Secret terisi, langsung redirect ke layar consent Google
 if (bedly_google_enabled() && !isset($_GET['code']) && $error === '') {
     $state = bin2hex(random_bytes(16));
     $_SESSION['google_oauth_state'] = $state;

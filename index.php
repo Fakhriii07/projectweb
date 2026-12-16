@@ -9,7 +9,6 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
 }
 $lang = $_SESSION['lang'] ?? 'id';
 
-// Kamus lengkap ID / EN untuk index.php
 $t = [
     'page_title'     => $lang === 'en' ? 'bedly. – Compare Hotel Prices from Top Sites' : 'bedly. – Bandingkan Harga Hotel dari Berbagai Situs',
     'hero_title'     => $lang === 'en' ? 'Save up to 40% on your next hotel stay' : 'Hemat hingga 40% untuk menginap di hotel berikutnya',
@@ -23,7 +22,6 @@ $t = [
     'search_btn'     => $lang === 'en' ? 'Search' : 'Cari',
     'promo_lbl'      => $lang === 'en' ? 'Instant promo:' : 'Promo langsung:',
 
-    // Filter bar
     'sort_rec'       => $lang === 'en' ? 'Sort: Our recommendations' : 'Urutkan: Rekomendasi kami',
     'sort_low'       => $lang === 'en' ? 'Price: Lowest first' : 'Harga: Termurah dulu',
     'sort_high'      => $lang === 'en' ? 'Price: Highest first' : 'Harga: Tertinggi dulu',
@@ -33,7 +31,6 @@ $t = [
     'star_lbl'       => $lang === 'en' ? 'Hotel class (Stars)' : 'Kelas hotel (Bintang)',
     'star_unit'      => $lang === 'en' ? 'Stars' : 'Bintang',
 
-    // Hasil pencarian
     'found'          => $lang === 'en' ? 'properties found' : 'akomodasi ditemukan',
     'in_word'        => $lang === 'en' ? 'in' : 'di',
     'all_indonesia'  => $lang === 'en' ? 'across Indonesia' : 'di seluruh Indonesia',
@@ -41,7 +38,6 @@ $t = [
     'empty_sub'      => $lang === 'en' ? 'Try changing your destination, price range, or star filter.' : 'Coba ubah kota tujuan, rentang harga, atau filter bintang.',
     'show_all'       => $lang === 'en' ? 'Show All Hotels' : 'Tampilkan Semua Hotel',
 
-    // Kartu hotel & Deal box
     'fav_remove'     => $lang === 'en' ? 'Remove from Favorites' : 'Hapus Favorit',
     'fav_add'        => $lang === 'en' ? 'Save to Favorites' : 'Simpan Favorit',
     'reviews'        => $lang === 'en' ? 'reviews' : 'ulasan',
@@ -52,7 +48,6 @@ $t = [
     'inc_tax'        => $lang === 'en' ? 'Includes taxes' : 'Termasuk pajak',
     'view_deal'      => $lang === 'en' ? 'View Hotel & Rooms' : 'Lihat Hotel & Kamar',
 
-    // Panel detail & paket kamar
     'tab_rooms'      => $lang === 'en' ? 'Compare Prices & Rooms' : 'Bandingkan Harga & Kamar',
     'tab_info'       => $lang === 'en' ? 'Info & Amenities' : 'Info & Fasilitas',
     'tab_reviews'    => $lang === 'en' ? 'Guest Reviews' : 'Ulasan Tamu',
@@ -71,7 +66,6 @@ $t = [
     'review_2'       => $lang === 'en' ? 'Accurate price comparison and got the lowest deal directly through bedly.' : 'Perbandingan harganya akurat dan langsung dapat penawaran termurah lewat bedly.',
 ];
 
-// Terjemahan otomatis untuk nama fasilitas umum dari database saat mode EN
 $fasilitas_en = [
     'Kolam Renang'         => 'Swimming Pool',
     'WiFi Gratis'          => 'Free WiFi',
@@ -91,7 +85,6 @@ $fasilitas_en = [
 $page_title = $t['page_title'];
 include 'navbar.php';
 
-// Parameter pencarian & filter
 $q         = trim($_GET['q'] ?? '');
 $checkin   = $_GET['checkin'] ?? date('Y-m-d');
 $checkout  = $_GET['checkout'] ?? date('Y-m-d', strtotime('+1 day'));
@@ -101,14 +94,12 @@ $bintang   = (int)($_GET['bintang'] ?? 0);
 $max_harga = (int)($_GET['max_harga'] ?? 0);
 $sort      = $_GET['sort'] ?? 'rekomendasi';
 
-// Daftar kota autocomplete
 $kota_res = mysqli_query($koneksi, "SELECT DISTINCT kota FROM hotels ORDER BY kota ASC");
 $daftar_kota = [];
 while ($rk = mysqli_fetch_assoc($kota_res)) {
     $daftar_kota[] = $rk['kota'];
 }
 
-// Daftar ID favorit
 $fav_ids = [];
 if (isset($_SESSION['user_id'])) {
     $uid = (int)$_SESSION['user_id'];
@@ -120,7 +111,6 @@ if (isset($_SESSION['user_id'])) {
     $fav_ids = $_SESSION['guest_favorites'] ?? [];
 }
 
-// Query filter aman (Prepared Statement)
 $where = [];
 $params = [];
 $types = '';
@@ -170,7 +160,6 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $hotels = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
-// Rekomendasi hotel berdasarkan rating tertinggi di homepage
 $top_recommendations = mysqli_fetch_all(
     mysqli_query($koneksi, "SELECT * FROM hotels ORDER BY rating DESC, jumlah_ulasan DESC LIMIT 3"),
     MYSQLI_ASSOC
@@ -205,7 +194,7 @@ $top_recommendations = mysqli_fetch_all(
         <div id="heroSearchAnchor">
             <form method="GET" action="index.php" id="heroSearchBar" class="trivago-search-bar p-2 p-lg-1">
             <div class="row g-0 align-items-center">
-                <!-- Segmen Tujuan -->
+
                 <div class="col-12 col-lg-4 search-segment search-divider">
                     <label for="inputDest"><i class="bi bi-search me-1"></i><?= $t['dest_lbl'] ?></label>
                     <input id="inputDest" type="text" name="q" list="kotaList" class="form-control"
@@ -217,21 +206,18 @@ $top_recommendations = mysqli_fetch_all(
                     </datalist>
                 </div>
 
-                <!-- Segmen Check-in -->
                 <div class="col-6 col-lg-2 search-segment search-divider">
                     <label for="inputIn"><i class="bi bi-calendar-event me-1"></i>Check-in</label>
                     <input id="inputIn" type="date" name="checkin" class="form-control"
                            value="<?= htmlspecialchars($checkin) ?>" min="<?= date('Y-m-d') ?>">
                 </div>
 
-                <!-- Segmen Check-out -->
                 <div class="col-6 col-lg-2 search-segment search-divider">
                     <label for="inputOut"><i class="bi bi-calendar-check me-1"></i>Check-out</label>
                     <input id="inputOut" type="date" name="checkout" class="form-control"
                            value="<?= htmlspecialchars($checkout) ?>" min="<?= date('Y-m-d', strtotime('+1 day')) ?>">
                 </div>
 
-                <!-- Segmen Tamu & Kamar -->
                 <div class="col-12 col-lg-2 search-segment">
                     <label><i class="bi bi-people me-1"></i><?= $t['guests_rooms'] ?></label>
                     <div class="d-flex gap-2">
@@ -252,7 +238,6 @@ $top_recommendations = mysqli_fetch_all(
                     </div>
                 </div>
 
-                <!-- Tombol Cari -->
                 <div class="col-12 col-lg-2 p-2">
                     <button type="submit" class="btn btn-coral w-100 py-2 py-lg-3 rounded-3 fs-6">
                         <?= $t['search_btn'] ?>
@@ -264,7 +249,6 @@ $top_recommendations = mysqli_fetch_all(
             <?php if ($max_harga): ?><input type="hidden" name="max_harga" value="<?= $max_harga ?>"><?php endif; ?>
             <?php if ($sort !== 'rekomendasi'): ?><input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>"><?php endif; ?>
 
-            <!-- Mitra Situs Perbandingan di dalam Kotak Search -->
             <?php
             $mitra_logos = [
                 ['nama' => 'Booking.com', 'logo' => 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Booking.com_logo2.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'],
@@ -296,14 +280,12 @@ $top_recommendations = mysqli_fetch_all(
     </div>
 </section>
 
-<!-- SECTION PROMO & VOUCHER ALA TRAVELOKA -->
 <section class="voucher-section py-4">
     <div class="container">
         <h2 class="h5 fw-bold mb-3" style="color: var(--bedly-navy);">
             <?= $lang === 'en' ? 'Ongoing Promotions' : 'Promo & Voucher Berlangsung' ?>
         </h2>
 
-        <!-- Banner Utama Ala Traveloka dengan Background Alam -->
         <div class="promo-hero-banner mb-3">
             <div class="row g-3 align-items-center">
                 <div class="col-12 col-lg-3 text-center text-lg-start">
@@ -345,7 +327,6 @@ $top_recommendations = mysqli_fetch_all(
             </div>
         </div>
 
-        <!-- 3 Kartu Promo Foto + Panel Warna Ala Traveloka -->
         <?php
         $promo_cards = [
             [
@@ -399,7 +380,6 @@ $top_recommendations = mysqli_fetch_all(
     </div>
 </section>
 
-<!-- SECTION REKOMENDASI TOP RATING -->
 <?php if (!empty($top_recommendations)): ?>
 <section class="bg-white border-bottom py-4">
     <div class="container">
@@ -446,7 +426,6 @@ $top_recommendations = mysqli_fetch_all(
 </section>
 <?php endif; ?>
 
-<!-- STICKY FILTER BAR BERBENTUK PIL -->
 <section id="hotel-list" class="filter-bar-sticky py-2">
     <div class="container">
         <form id="filterForm" method="GET" action="index.php#hotel-list" class="filter-scroll align-items-center py-1">
@@ -493,7 +472,6 @@ $top_recommendations = mysqli_fetch_all(
     </div>
 </section>
 
-<!-- DAFTAR HASIL PERBANDINGAN HOTEL -->
 <main id="hotelResultsContainer" class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <div class="small text-muted">
@@ -535,7 +513,7 @@ $top_recommendations = mysqli_fetch_all(
             ?>
             <article class="trivago-card">
                 <div class="row g-0">
-                    <!-- KOLOM 1: FOTO HOTEL (Klik ke detail.php) -->
+
                     <div class="col-12 col-md-4 col-lg-3">
                         <div class="hotel-img-wrap">
                             <a href="<?= $detail_url ?>" class="d-block w-100 h-100">
@@ -554,7 +532,6 @@ $top_recommendations = mysqli_fetch_all(
                         </div>
                     </div>
 
-                    <!-- KOLOM 2: DETAIL HOTEL & RINGKASAN PERBANDINGAN -->
                     <div class="col-12 col-md-5 col-lg-5 p-3 d-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
@@ -580,7 +557,6 @@ $top_recommendations = mysqli_fetch_all(
                                 <span class="small text-muted">(<?= number_format($h['jumlah_ulasan'], 0, ',', '.') ?> <?= $t['reviews'] ?>)</span>
                             </div>
 
-                            <!-- Fasilitas ringkas -->
                             <div class="d-flex flex-wrap gap-1 mb-3">
                                 <?php foreach (array_slice($fasilitas_arr, 0, 3) as $fas):
                                     $fas_tampil = ($lang === 'en' && isset($fasilitas_en[$fas])) ? $fasilitas_en[$fas] : $fas;
@@ -592,7 +568,6 @@ $top_recommendations = mysqli_fetch_all(
                             </div>
                         </div>
 
-                        <!-- Cuplikan Perbandingan Situs Lain -->
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
                             <div class="d-flex gap-2 flex-wrap">
                                 <div class="mini-compare-box">
@@ -611,7 +586,6 @@ $top_recommendations = mysqli_fetch_all(
                         </div>
                     </div>
 
-                    <!-- KOLOM 3: KOTAK DEAL UTAMA (Klik ke detail.php) -->
                     <div class="col-12 col-md-3 col-lg-4 p-3 d-flex flex-column justify-content-center border-start-md">
                         <div class="trivago-deal-box h-100 d-flex flex-column justify-content-between">
                             <div>
@@ -633,7 +607,6 @@ $top_recommendations = mysqli_fetch_all(
                     </div>
                 </div>
 
-                <!-- PANEL PRATINJAU INLINE -->
                 <div class="collapse border-top bg-white" id="detail-<?= $h['id'] ?>">
                     <div class="p-3">
                         <ul class="nav nav-tabs nav-fill mb-3" role="tablist">

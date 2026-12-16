@@ -3,7 +3,6 @@ require_once __DIR__ . '/lang.php';
 
 $current_page = basename($_SERVER['PHP_SELF']);
 
-// Hitung jumlah hotel favorit (aman untuk user login maupun tamu)
 $fav_count = 0;
 if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
     $fav_count = count(get_user_favorite_ids($koneksi));
@@ -81,7 +80,6 @@ if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
                     </a>
                 </li>
 
-                <!-- Dropdown Ganti Bahasa (ID / EN) -->
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-globe2"></i>
@@ -101,7 +99,6 @@ if (function_exists('get_user_favorite_ids') && isset($koneksi)) {
                     </ul>
                 </li>
 
-                <!-- Menu Akun -->
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <li class="nav-item dropdown ms-lg-2">
                         <button class="btn btn-navy btn-sm rounded-pill px-3 py-2 dropdown-toggle d-inline-flex align-items-center gap-2"

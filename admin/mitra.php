@@ -2,7 +2,6 @@
 require_once __DIR__ . '/_auth.php';
 ensure_bedly_features_schema($koneksi);
 
-// Proses Verifikasi Market Manager (Setujui & Tayangkan / Tolak)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['app_id'], $_POST['decision'])) {
     if (!admin_verify_csrf()) {
         admin_set_flash('Token keamanan tidak valid.', 'danger');

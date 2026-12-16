@@ -1,6 +1,5 @@
 <?php
-// Konfigurasi SMTP (isi untuk mengirim email verifikasi & E-Voucher asli lewat Gmail/SMTP)
-// Contoh Gmail: host='smtp.gmail.com', port=587, user='emailkamu@gmail.com', pass='app_password_16_digit'
+
 define('BEDLY_SMTP_HOST', 'smtp.gmail.com');
 define('BEDLY_SMTP_PORT', 587);
 define('BEDLY_SMTP_USER', getenv('BEDLY_SMTP_USER') ?: 'fakhriabdullah743@gmail.com');
@@ -38,7 +37,6 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
         return ['sent' => false, 'mode' => 'invalid_email', 'error' => 'Email tujuan tidak valid.'];
     }
 
-    // 1. Prioritas utama: kirim lewat HTTPS Webhook (Google Apps Script port 443, anti-blokir port SMTP)
     if (BEDLY_MAIL_WEBHOOK_URL !== '' && function_exists('curl_init')) {
         $ch = curl_init(BEDLY_MAIL_WEBHOOK_URL);
         curl_setopt_array($ch, [
@@ -72,7 +70,6 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
         return ['sent' => false, 'mode' => 'smtp_failed', 'error' => $errMsg];
     }
 
-    // 2. Jika kredensial SMTP diisi, kirim via SMTP TLS/SSL
     if (BEDLY_SMTP_USER !== '' && BEDLY_SMTP_PASS !== '') {
         $smtpIp = gethostbyname(BEDLY_SMTP_HOST);
         $ctx = stream_context_create([
@@ -97,7 +94,7 @@ function bedly_send_email(string $to_email, string $to_name, string $subject, st
         );
 
         if (!$fp && !$isDirectSsl) {
-            // Fallback ke SSL port 465 jika port 587 terblokir
+
             $fp = @stream_socket_client(
                 'ssl://' . $smtpIp . ':465',
                 $errno,

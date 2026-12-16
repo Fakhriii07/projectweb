@@ -9,7 +9,6 @@
     </div>
 </footer>
 
-<!-- Modal Konfirmasi Hapus Admin -->
 <div class="modal fade" id="adminConfirmDeleteModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
         <div class="modal-content rounded-4 border-0 shadow">

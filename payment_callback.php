@@ -6,7 +6,6 @@ require_once 'mail_helper.php';
 
 ensure_bedly_features_schema($koneksi);
 
-// 1. Handle Midtrans Server-to-Server Webhook (JSON)
 $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos($contentType, 'application/json') !== false) {
     $raw  = file_get_contents('php://input');
@@ -68,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos($contentType, 'application/
     exit;
 }
 
-// 2. Handle BedlyPay Sandbox / Signed Gateway Form Callback
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: pesanan.php');
     exit;

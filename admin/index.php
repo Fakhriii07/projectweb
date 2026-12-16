@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/_auth.php';
-/** @var mysqli $koneksi */
 
 $t = [
     'page_title'       => 'Dashboard Admin – bedly.',
@@ -55,7 +54,6 @@ include __DIR__ . '/_header.php';
     </a>
 </div>
 
-<!-- Statistik Ringkas -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-sm-6 col-lg-3">
         <div class="stat-card d-flex align-items-center gap-3">
@@ -95,7 +93,6 @@ include __DIR__ . '/_header.php';
     </div>
 </div>
 
-<!-- Pintasan Menu -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-4">
         <a href="hotels.php" class="text-decoration-none d-block bg-white border rounded-4 p-3 h-100">
@@ -126,7 +123,6 @@ include __DIR__ . '/_header.php';
     </div>
 </div>
 
-<!-- Pesanan Terbaru -->
 <div class="bg-white border rounded-4 overflow-hidden">
     <div class="d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
         <h2 class="h6 fw-bold mb-0" style="color: var(--bedly-navy);"><?= $t['recent_bookings'] ?></h2>

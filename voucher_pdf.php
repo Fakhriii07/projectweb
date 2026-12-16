@@ -175,7 +175,7 @@ $autoDownload = isset($_GET['download']) && $_GET['download'] === '1';
     </div>
 
     <div id="invoiceContent" class="invoice-sheet">
-        <!-- Header Invoice -->
+
         <div class="d-flex justify-content-between align-items-start pb-4 mb-4 border-bottom">
             <div>
                 <div class="brand-logo lh-1 mb-1">bedly<span class="brand-dot">.</span></div>
@@ -188,7 +188,6 @@ $autoDownload = isset($_GET['download']) && $_GET['download'] === '1';
             </div>
         </div>
 
-        <!-- Info Tamu & Hotel -->
         <div class="row g-4 mb-4">
             <div class="col-6">
                 <div class="small text-uppercase text-muted fw-bold mb-1" style="font-size:0.72rem;letter-spacing:0.05em;">
@@ -208,7 +207,6 @@ $autoDownload = isset($_GET['download']) && $_GET['download'] === '1';
             </div>
         </div>
 
-        <!-- Jadwal Menginap -->
         <div class="row g-3 mb-4 p-3 rounded-3" style="background:#F8FAFC;border:1px solid #E2E8F0;">
             <div class="col-3">
                 <div class="small text-muted">Check-in</div>
@@ -230,7 +228,6 @@ $autoDownload = isset($_GET['download']) && $_GET['download'] === '1';
             </div>
         </div>
 
-        <!-- Tabel Rincian Invoice -->
         <table class="table inv-table mb-4">
             <thead>
                 <tr>
@@ -270,7 +267,6 @@ $autoDownload = isset($_GET['download']) && $_GET['download'] === '1';
             </tbody>
         </table>
 
-        <!-- Footer QR & Catatan -->
         <div class="d-flex justify-content-between align-items-center pt-3 border-top">
             <div class="small text-muted" style="max-width: 72%;">
                 <div class="fw-bold text-dark mb-1"><?= $lang === 'en' ? 'Check-in Instructions' : 'Petunjuk Check-in' ?></div>

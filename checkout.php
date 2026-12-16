@@ -10,14 +10,12 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
 }
 $lang = $_SESSION['lang'] ?? 'id';
 
-// Wajib login sebelum masuk halaman checkout
 if (!isset($_SESSION['user_id'])) {
     $current_url = basename($_SERVER['REQUEST_URI']);
     header('Location: login.php?redirect=' . urlencode($current_url));
     exit;
 }
 
-// Kamus teks ID / EN
 $t = [
     'page_title'       => $lang === 'en' ? 'Complete Your Booking – bedly.' : 'Selesaikan Pemesanan – bedly.',
     'back_detail'      => $lang === 'en' ? 'Back to Hotel Detail' : 'Kembali ke Detail Hotel',
@@ -25,12 +23,10 @@ $t = [
     'err_required'     => $lang === 'en' ? 'Guest full name and WhatsApp/phone number are required.' : 'Nama lengkap tamu dan nomor WhatsApp/HP wajib diisi.',
     'err_failed'       => $lang === 'en' ? 'Failed to process booking. Please try again.' : 'Gagal memproses pesanan. Silakan coba lagi.',
 
-    // Stepper
     'step1_title'      => $lang === 'en' ? 'Guest Details' : 'Detail Tamu',
     'step2_title'      => $lang === 'en' ? 'Promo & Payment' : 'Promo & Pembayaran',
     'step3_title'      => $lang === 'en' ? 'Review & Confirm' : 'Review & Konfirmasi',
 
-    // Step 1: Data Tamu
     'sec_guest'        => $lang === 'en' ? 'Guest Information' : 'Informasi Tamu',
     'sec_guest_sub'    => $lang === 'en' ? 'Please fill in the guest details as shown on ID/Passport.' : 'Silakan isi data tamu sesuai KTP/Paspor.',
     'guest_name'       => $lang === 'en' ? 'Guest Full Name' : 'Nama Lengkap Tamu',
@@ -40,7 +36,6 @@ $t = [
     'guest_request'    => $lang === 'en' ? 'Special Requests (optional)' : 'Permintaan Khusus (opsional)',
     'guest_req_ph'     => $lang === 'en' ? 'e.g. Extra pillow, high floor, non-smoking room...' : 'cth. Bantal tambahan, lantai tinggi, kamar non-smoking...',
 
-    // Step 2: Promo & Pembayaran
     'sec_promo'        => $lang === 'en' ? 'Promo Code' : 'Kode Promo',
     'promo_hint'       => $lang === 'en' ? 'Valid codes: <strong>BEDLYBARU</strong> (-10%), <strong>WEEKEND15</strong> (-15%), <strong>LIBURAN150</strong> (-Rp 150rb), <strong>RESORT20</strong> (-20%).' : 'Kode tersedia: <strong>BEDLYBARU</strong> (-10%), <strong>WEEKEND15</strong> (-15%), <strong>LIBURAN150</strong> (-Rp 150rb), <strong>RESORT20</strong> (-20%).',
     'promo_ph'         => $lang === 'en' ? 'Enter promo code...' : 'Masukkan kode promo...',
@@ -58,7 +53,6 @@ $t = [
     'pay_hotel'        => $lang === 'en' ? 'Pay at Hotel' : 'Bayar di Hotel',
     'pay_hotel_sub'    => $lang === 'en' ? 'Pay upon check-in' : 'Bayar saat check-in',
 
-    // Step 3: Review & Konfirmasi
     'sec_review'       => $lang === 'en' ? 'Review Booking Details' : 'Review Detail Pemesanan',
     'sec_review_sub'   => $lang === 'en' ? 'Please check your information before confirming.' : 'Periksa kembali informasi sebelum konfirmasi.',
     'review_guest_sec' => $lang === 'en' ? 'Guest Information' : 'Informasi Tamu',
@@ -72,7 +66,6 @@ $t = [
     'review_promo'     => $lang === 'en' ? 'Promo Code' : 'Kode Promo',
     'promo_none'       => $lang === 'en' ? 'None' : 'Tidak digunakan',
 
-    // Ringkasan kanan
     'summary_title'    => $lang === 'en' ? 'Booking Summary' : 'Ringkasan Pesanan',
     'room_type'        => $lang === 'en' ? 'Room Type' : 'Tipe Kamar',
     'duration_rooms'   => $lang === 'en' ? 'Duration & Rooms' : 'Durasi & Jumlah',
@@ -87,14 +80,12 @@ $t = [
     'included'         => $lang === 'en' ? 'Included' : 'Termasuk',
     'total_pay'        => $lang === 'en' ? 'Total Payment' : 'Total Pembayaran',
 
-    // Tombol
     'btn_next'         => $lang === 'en' ? 'Continue' : 'Lanjutkan',
     'btn_back'         => $lang === 'en' ? 'Back' : 'Kembali',
     'confirm_btn'      => $lang === 'en' ? 'Confirm & Book Now' : 'Konfirmasi & Pesan Sekarang',
     'secure_note'      => $lang === 'en' ? 'Your booking data is encrypted and protected.' : 'Data pemesananmu aman dan terenkripsi.',
 ];
 
-// Ambil parameter booking
 $hotel_id = (int)($_GET['hotel_id'] ?? $_POST['hotel_id'] ?? 0);
 $tipe     = trim($_GET['tipe'] ?? $_POST['tipe'] ?? 'Superior Room (Tanpa Sarapan)');
 $harga    = (int)($_GET['harga'] ?? $_POST['harga'] ?? 0);
@@ -102,7 +93,6 @@ $checkin  = $_GET['checkin'] ?? $_POST['checkin'] ?? date('Y-m-d');
 $checkout = $_GET['checkout'] ?? $_POST['checkout'] ?? date('Y-m-d', strtotime('+1 day'));
 $kamar    = max(1, (int)($_GET['kamar'] ?? $_POST['kamar'] ?? 1));
 
-// Ambil data hotel dari database
 $stmt = mysqli_prepare($koneksi, "SELECT * FROM hotels WHERE id = ? LIMIT 1");
 mysqli_stmt_bind_param($stmt, 'i', $hotel_id);
 mysqli_stmt_execute($stmt);
@@ -119,7 +109,6 @@ if (!in_array($harga, $valid_prices, true)) {
     $harga = $base_harga;
 }
 
-// Ambil email user login untuk prefill
 $uid = (int)$_SESSION['user_id'];
 $user_email = '';
 $uq = mysqli_prepare($koneksi, "SELECT email FROM users WHERE id = ? LIMIT 1");
@@ -130,7 +119,6 @@ if ($uq) {
     $user_email = $urow['email'] ?? '';
 }
 
-// Hitung jumlah malam (minimal 1 malam, aman terhadap input tanggal tidak valid)
 try {
     $tgl1 = new DateTime($checkin);
 } catch (Exception $e) {
@@ -171,7 +159,6 @@ $email_tamu        = trim($_POST['email_tamu'] ?? $user_email);
 $permintaan_khusus = trim($_POST['permintaan_khusus'] ?? '');
 $metode            = $_POST['metode_pembayaran'] ?? 'Transfer Virtual Account (BCA / Mandiri / BRI)';
 
-// Proses simpan pesanan ke tabel bookings
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['konfirmasi_pesan'])) {
     ensure_bedly_features_schema($koneksi);
     if ($nama_tamu === '' || $no_hp === '') {
@@ -225,7 +212,7 @@ include 'navbar.php';
 ?>
 
 <style>
-/* ── Stepper Horizontal Rapi & Sejajar Container ── */
+
 .checkout-stepper {
     display: flex;
     align-items: center;
@@ -289,7 +276,6 @@ include 'navbar.php';
     background: var(--bedly-coral);
 }
 
-/* ── Panel Langkah ── */
 .step-panel {
     display: none;
     animation: stepFadeIn 0.25s ease;
@@ -302,7 +288,6 @@ include 'navbar.php';
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Header Ikon Card Netral ── */
 .step-icon-box {
     width: 38px;
     height: 38px;
@@ -316,7 +301,6 @@ include 'navbar.php';
     flex-shrink: 0;
 }
 
-/* ── Opsi Metode Pembayaran (Selaras Tema) ── */
 .pay-option {
     cursor: pointer;
     border: 1px solid var(--bedly-border);
@@ -366,7 +350,6 @@ include 'navbar.php';
     opacity: 1;
 }
 
-/* ── Tabel Review ── */
 .review-row {
     display: flex;
     justify-content: space-between;
@@ -390,7 +373,6 @@ include 'navbar.php';
     word-break: break-word;
 }
 
-/* ── Ringkasan Kanan Sticky di Desktop ── */
 @media (min-width: 992px) {
     .checkout-summary-sticky {
         position: sticky;
@@ -417,7 +399,7 @@ include 'navbar.php';
 </style>
 
 <main class="container my-4">
-    <!-- Breadcrumb & Judul -->
+
     <div class="mb-3">
         <a href="detail.php?id=<?= $hotel_id ?>&checkin=<?= urlencode($checkin) ?>&checkout=<?= urlencode($checkout) ?>&kamar=<?= $kamar ?>"
            class="text-decoration-none small fw-semibold" style="color: var(--bedly-navy);">
@@ -432,7 +414,6 @@ include 'navbar.php';
         </div>
     <?php endif; ?>
 
-    <!-- ══════════ STEPPER ══════════ -->
     <div class="bg-white border rounded-4 px-3 px-md-4 py-3 mb-4">
         <div class="checkout-stepper">
             <div class="step-item active" data-step="1" onclick="jumpStep(1)">
@@ -461,10 +442,9 @@ include 'navbar.php';
         <input type="hidden" name="kamar" value="<?= $kamar ?>">
 
         <div class="row g-4 align-items-start">
-            <!-- ══════════ KOLOM KIRI: ALUR 3 LANGKAH ══════════ -->
+
             <div class="col-12 col-lg-7">
 
-                <!-- STEP 1: Detail Tamu -->
                 <div class="step-panel active" id="step1">
                     <div class="bg-white border rounded-4 p-4">
                         <div class="d-flex align-items-center gap-3 mb-3">
@@ -510,9 +490,8 @@ include 'navbar.php';
                     </div>
                 </div>
 
-                <!-- STEP 2: Promo & Pembayaran -->
                 <div class="step-panel" id="step2">
-                    <!-- Kode Promo -->
+
                     <div class="bg-white border rounded-4 p-4 mb-3">
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <div class="step-icon-box">
@@ -544,7 +523,6 @@ include 'navbar.php';
                         </div>
                     </div>
 
-                    <!-- Metode Pembayaran -->
                     <div class="bg-white border rounded-4 p-4">
                         <div class="d-flex align-items-center gap-3 mb-3">
                             <div class="step-icon-box">
@@ -594,7 +572,6 @@ include 'navbar.php';
                     </div>
                 </div>
 
-                <!-- STEP 3: Review & Konfirmasi -->
                 <div class="step-panel" id="step3">
                     <div class="bg-white border rounded-4 p-4">
                         <div class="d-flex align-items-center gap-3 mb-3">
@@ -608,7 +585,6 @@ include 'navbar.php';
                         </div>
                         <hr class="mt-0 mb-3">
 
-                        <!-- Ringkasan Data Tamu -->
                         <div class="border rounded-3 p-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small fw-bold" style="color: var(--bedly-navy);"><?= $t['review_guest_sec'] ?></span>
@@ -635,7 +611,6 @@ include 'navbar.php';
                             </div>
                         </div>
 
-                        <!-- Ringkasan Pembayaran & Promo -->
                         <div class="border rounded-3 p-3 mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="small fw-bold" style="color: var(--bedly-navy);"><?= $t['review_pay_sec'] ?></span>
@@ -672,7 +647,6 @@ include 'navbar.php';
                 </div>
             </div>
 
-            <!-- ══════════ KOLOM KANAN: RINGKASAN PESANAN (SELALU TAMPIL) ══════════ -->
             <div class="col-12 col-lg-5">
                 <div class="bg-white border rounded-4 p-4 shadow-sm checkout-summary-sticky">
                     <div class="d-flex gap-3 pb-3 border-bottom">

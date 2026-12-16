@@ -9,13 +9,11 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
 }
 $lang = $_SESSION['lang'] ?? 'id';
 
-// Wajib login untuk melihat riwayat pesanan
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php?redirect=pesanan.php');
     exit;
 }
 
-// Helper SVG QR Code deterministik berbasis kode booking (tampil tajam & jalan offline)
 function renderVoucherQR(string $kode, string $color = '#0A1121'): string {
     $hash = hash('sha256', $kode . 'bedly-secret');
     $bits = '';
@@ -32,7 +30,6 @@ function renderVoucherQR(string $kode, string $color = '#0A1121'): string {
             $isFinder = false;
             $fill = false;
 
-            // 3 kotak sudut khas QR Code (kiri atas, kanan atas, kiri bawah)
             $corners = [[0, 0], [$size - 7, 0], [0, $size - 7]];
             foreach ($corners as [$cx, $cy]) {
                 if ($x >= $cx && $x < $cx + 7 && $y >= $cy && $y < $cy + 7) {
@@ -45,7 +42,6 @@ function renderVoucherQR(string $kode, string $color = '#0A1121'): string {
                 }
             }
 
-            // Area tenang 1 kotak di sekitar finder
             if (!$isFinder) {
                 $quiet = ($x <= 7 && $y <= 7) || ($x >= $size - 8 && $y <= 7) || ($x <= 7 && $y >= $size - 8);
                 if (!$quiet) {
@@ -63,30 +59,25 @@ function renderVoucherQR(string $kode, string $color = '#0A1121'): string {
     return "<svg width=\"148\" height=\"148\" viewBox=\"0 0 {$size} {$size}\" shape-rendering=\"crispEdges\" xmlns=\"http://www.w3.org/2000/svg\">{$rects}</svg>";
 }
 
-// Kamus teks ID / EN untuk pesanan.php
 $t = [
     'page_title'       => $lang === 'en' ? 'My Bookings – bedly.' : 'Pesanan Saya – bedly.',
     'heading'          => $lang === 'en' ? 'My Bookings' : 'Pesanan Saya',
     'history_count'    => $lang === 'en' ? 'hotel booking history' : 'riwayat reservasi hotel',
     'book_again'       => $lang === 'en' ? 'Book Another Hotel' : 'Pesan Hotel Lagi',
 
-    // Alert sukses dari checkout.php
     'booked_title'     => $lang === 'en' ? 'Booking Confirmed!' : 'Pemesanan Berhasil!',
     'booked_desc'      => $lang === 'en' ? 'Your booking code is' : 'Kode booking kamu adalah',
 
-    // State kosong
     'empty_title'      => $lang === 'en' ? 'No hotel bookings yet' : 'Belum ada pesanan hotel',
     'empty_sub'        => $lang === 'en' ? 'Find your dream hotel and use promo code <strong>BEDLYBARU</strong> for 10% off.' : 'Cari hotel impianmu dan gunakan promo <strong>BEDLYBARU</strong> untuk diskon 10%.',
     'explore_btn'      => $lang === 'en' ? 'Explore Hotels Now' : 'Cari Hotel Sekarang',
 
-    // Kartu pesanan
     'status_confirmed' => $lang === 'en' ? 'Confirmed' : 'Terkonfirmasi',
     'room_unit'        => $lang === 'en' ? 'Room' : 'Kamar',
     'rooms_unit'       => $lang === 'en' ? 'Rooms' : 'Kamar',
     'total_paid'       => $lang === 'en' ? 'Total Paid' : 'Total Dibayar',
     'view_voucher'     => $lang === 'en' ? 'View E-Voucher' : 'Lihat E-Voucher',
 
-    // Modal E-Voucher (sesuai desain baru)
     'official_voucher' => $lang === 'en' ? 'Official E-voucher' : 'E-voucher resmi',
     'stamp_paid'       => $lang === 'en' ? 'PAID' : 'LUNAS',
     'guest_lbl'        => $lang === 'en' ? 'Guest' : 'Tamu',
@@ -105,7 +96,6 @@ $paid_code      = trim($_GET['paid'] ?? '');
 $cancelled_code = trim($_GET['cancelled'] ?? '');
 $cancel_error   = '';
 
-// Proses pembatalan pesanan oleh pelanggan
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_booking'])) {
     if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
         $cancel_error = $lang === 'en' ? 'Invalid session token. Please refresh and try again.' : 'Sesi tidak valid. Silakan muat ulang halaman dan coba lagi.';
@@ -301,12 +291,11 @@ include 'navbar.php';
                     </div>
                 </div>
 
-                <!-- MODAL E-VOUCHER (Gaya Tiket Putih Bersih + Tema bedly.) -->
                 <div class="modal fade" id="voucher-<?= $b['id'] ?>" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
                         <div class="modal-content rounded-4 border-0 shadow-lg bg-white">
                             <div class="modal-body p-4">
-                                <!-- Baris Atas: Logo bedly. & Stempel LUNAS -->
+
                                 <div class="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <div class="brand-logo fs-3 lh-1">bedly<span class="brand-dot">.</span></div>
@@ -320,7 +309,6 @@ include 'navbar.php';
                                     </div>
                                 </div>
 
-                                <!-- Nama & Alamat Hotel -->
                                 <h3 class="h5 fw-bold mb-1" style="color: var(--bedly-navy);">
                                     <?= htmlspecialchars($b['nama_hotel']) ?>
                                 </h3>
@@ -328,7 +316,6 @@ include 'navbar.php';
                                     <?= htmlspecialchars($b['alamat']) ?>, <?= htmlspecialchars($b['kota']) ?>
                                 </p>
 
-                                <!-- Daftar Rincian Tamu & Jadwal -->
                                 <div class="small d-flex flex-column gap-2 mb-4">
                                     <div>
                                         <span class="text-muted"><?= $t['guest_lbl'] ?>:</span>
@@ -352,7 +339,6 @@ include 'navbar.php';
                                     </div>
                                 </div>
 
-                                <!-- QR Code & Kode Booking di Bagian Bawah -->
                                 <div class="text-center pt-2">
                                     <div class="d-inline-block p-2 bg-white">
                                         <?= renderVoucherQR($b['kode_booking'], '#0A1121') ?>

@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/_auth.php';
-/** @var mysqli $koneksi */
 
 $t = [
     'page_title'     => ($lang === 'en' ? 'Manage Hotels' : 'Kelola Hotel') . ' – Admin bedly.',
@@ -48,7 +47,6 @@ $action  = $_GET['action'] ?? 'list';
 $edit_id = (int)($_GET['id'] ?? 0);
 $error   = '';
 
-// Tangani POST (Simpan / Edit / Hapus)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!admin_verify_csrf()) {
         admin_redirect('hotels.php', $t['err_csrf'], 'danger');
@@ -98,7 +96,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $harga_asli = $harga;
         }
 
-        // Proses upload gambar jika ada file diunggah
         if (isset($_FILES['gambar_file']) && ($_FILES['gambar_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             if ($_FILES['gambar_file']['error'] === UPLOAD_ERR_OK) {
                 $tmp_name = $_FILES['gambar_file']['tmp_name'];
@@ -167,7 +164,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Data form tambah/edit
 $form_hotel = [
     'id'              => $edit_id,
     'nama_hotel'      => $_POST['nama_hotel'] ?? '',
@@ -194,7 +190,6 @@ if ($action === 'edit' && $edit_id > 0 && $_SERVER['REQUEST_METHOD'] !== 'POST')
     $form_hotel = $found;
 }
 
-// Daftar hotel
 $q      = trim($_GET['q'] ?? '');
 $hotels = [];
 if ($action === 'list') {

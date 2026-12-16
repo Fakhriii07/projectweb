@@ -4,16 +4,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Simpan & baca pilihan bahasa (ID / EN) untuk seluruh halaman
 if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
     $_SESSION['lang'] = $_GET['lang'];
 }
 $lang = $_SESSION['lang'] ?? 'id';
 $host = "localhost";
 $user = "root";
-$pass = "";          // Kosongkan untuk default WampServer / XAMPP
+$pass = "";
 $db   = "db_bedly";
-// Jika di laptop tertentu MySQL memakai port 3308, ubah baris bawah jadi: mysqli_connect($host, $user, $pass, $db, 3308);
+
 $koneksi = mysqli_connect($host, $user, $pass, $db);
 
 if (!$koneksi) {
@@ -22,19 +21,16 @@ if (!$koneksi) {
 
 mysqli_set_charset($koneksi, "utf8mb4");
 
-// Helper format Rupiah
 function rupiah($angka) {
     return "Rp " . number_format((int)$angka, 0, ',', '.');
 }
 
-// Validasi password: min. 6 karakter, wajib ada huruf besar & angka
 function bedly_validate_password(string $password): bool {
     return strlen($password) >= 6
         && preg_match('/[A-Z]/', $password) === 1
         && preg_match('/[0-9]/', $password) === 1;
 }
 
-// Helper CSRF token global
 function bedly_csrf_token(): string {
     if (empty($_SESSION['bedly_csrf'])) {
         $_SESSION['bedly_csrf'] = bin2hex(random_bytes(32));
@@ -47,7 +43,6 @@ function bedly_verify_csrf(?string $token = null): bool {
     return is_string($val) && hash_equals($_SESSION['bedly_csrf'] ?? '', $val);
 }
 
-// Pastikan kolom verifikasi email, payment gateway, pembatalan, & tabel reviews tersedia
 function ensure_bedly_features_schema(mysqli $koneksi): void {
     static $done = false;
     if ($done) {

@@ -20,12 +20,10 @@ $uid       = (int)$_SESSION['user_id'];
 $user_nama = $_SESSION['user_nama'] ?? 'Pelanggan';
 $error     = '';
 
-// Tandai pesan admin sudah dibaca
 $markRead = mysqli_prepare($koneksi, "UPDATE support_chats SET is_read = 1 WHERE user_id = ? AND sender_role = 'admin' AND is_read = 0");
 mysqli_stmt_bind_param($markRead, 'i', $uid);
 mysqli_stmt_execute($markRead);
 
-// Kirim pesan baru ke admin
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['message'])) {
     if (!bedly_verify_csrf($_POST['csrf_token'] ?? '')) {
         $error = $lang === 'en' ? 'Invalid session token. Please refresh.' : 'Sesi tidak valid. Silakan muat ulang halaman.';
@@ -77,7 +75,7 @@ include 'navbar.php';
     <?php endif; ?>
 
     <div class="bg-white border rounded-4 shadow-sm overflow-hidden">
-        <!-- Quick Topic Chips -->
+
         <div class="px-4 py-3 border-bottom bg-light d-flex flex-wrap align-items-center gap-2">
             <span class="small text-muted fw-semibold me-1"><?= $lang === 'en' ? 'Quick topics:' : 'Topik cepat:' ?></span>
             <?php
@@ -93,7 +91,6 @@ include 'navbar.php';
             <?php endforeach; ?>
         </div>
 
-        <!-- Chat Messages -->
         <div id="chatBox" class="p-4 d-flex flex-column gap-3" style="height: 400px; overflow-y: auto; background: #F8FAFC;">
             <?php if (empty($messages)): ?>
                 <div class="text-center my-auto text-muted">
@@ -121,7 +118,6 @@ include 'navbar.php';
             <?php endif; ?>
         </div>
 
-        <!-- Input Form -->
         <form method="POST" action="bantuan.php" id="chatForm" class="p-3 bg-white border-top d-flex gap-2 align-items-center">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token) ?>">
             <input type="text" name="message" id="chatInput" class="form-control rounded-pill px-4 py-2"

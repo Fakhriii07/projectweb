@@ -59,7 +59,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_nama'] =$user['nama'];
                 $_SESSION['user_role'] =$user['role'] ?? 'user';
 
-                // Sinkronkan favorit tamu ke database saat berhasil login
                 if (!empty($_SESSION['guest_favorites']) && is_array($_SESSION['guest_favorites'])) {
                     $ins = mysqli_prepare($koneksi, "INSERT IGNORE INTO favorites (user_id, hotel_id) VALUES (?, ?)");
                     foreach ($_SESSION['guest_favorites'] as$fid) {

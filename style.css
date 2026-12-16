@@ -1,9 +1,9 @@
 :root {
     --bedly-navy: #182442;
     --bedly-navy-light: #253661;
-    --bedly-coral: #E85545;       /* Ubah ke #007FAF jika ingin biru ala Trivago */
-    --bedly-coral-hover: #d14435; /* Ubah ke #00668F jika tombol diubah ke biru */
-    --bedly-green: #008234;       /* Hijau khas badge rating & deal Trivago */
+    --bedly-coral: #E85545;
+    --bedly-coral-hover: #d14435;
+    --bedly-green: #008234;
     --bedly-green-bg: #F1FAF4;
     --bedly-green-border: #C8EBD4;
     --bedly-bg: #F3F4F5;
@@ -37,7 +37,6 @@ main {
     flex: 1;
 }
 
-/* Navbar Minimalis Bersih & Tinggi Terkunci */
 .navbar-bedly {
     background-color: #ffffff;
     border-bottom: 1px solid var(--bedly-border);
@@ -72,7 +71,6 @@ main {
     color: var(--bedly-coral);
 }
 
-/* Tombol Utama */
 .btn-coral {
     background-color: var(--bedly-coral);
     border-color: var(--bedly-coral);
@@ -106,7 +104,6 @@ main {
     color: #ffffff;
 }
 
-/* Hero dengan Slideshow Background Foto Ala Traveloka */
 .bedly-hero-showcase {
     position: relative;
     padding-top: 104px;
@@ -172,7 +169,6 @@ main {
     background: #ffffff;
 }
 
-/* Navbar Transparan di Atas Hero, Berubah Putih Saat Scroll */
 .navbar-bedly.navbar-hero-top {
     background-color: transparent;
     background-image: linear-gradient(180deg, rgba(10, 17, 33, 0.55) 0%, rgba(10, 17, 33, 0) 100%);
@@ -237,7 +233,6 @@ main {
     }
 }
 
-/* Kotak Search Bar Terpadu dengan Shadow Halus + Mode Docked Nyambung Navbar */
 .trivago-search-bar {
     background: #ffffff;
     border: 1px solid #D3D8DF;
@@ -295,7 +290,6 @@ main {
     opacity: 1;
 }
 
-/* Voucher & Promo Showcase Ala Traveloka */
 .voucher-section {
     background-color: #ffffff;
     border-bottom: 1px solid var(--bedly-border);
@@ -443,7 +437,6 @@ main {
     }
 }
 
-/* Bar Partner Situs Perbandingan */
 .partner-strip {
     display: flex;
     flex-wrap: nowrap;
@@ -497,7 +490,6 @@ main {
     flex-shrink: 0;
 }
 
-/* Filter Bar Sticky Berbentuk Pil */
 #hotel-list {
     scroll-margin-top: 130px;
 }
@@ -534,7 +526,6 @@ main {
     background-color: #F8FAFC;
 }
 
-/* Kartu Perbandingan Hotel Minimalis & Elegan */
 .trivago-card {
     background: #ffffff;
     border: 1px solid #E2E8F0;
@@ -608,7 +599,6 @@ main {
     border-radius: 6px;
 }
 
-/* Kotak Deal Utama Minimalis */
 .trivago-deal-box {
     background-color: #F8FAFC;
     border: 1px solid #E2E8F0;
@@ -659,7 +649,6 @@ main {
     box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
 }
 
-/* Penyesuaian Mobile (< 768px) */
 @media (max-width: 767.98px) {
     .hotel-img-wrap {
         height: 195px;
@@ -680,9 +669,8 @@ main {
     flex: 1;
 }
 
-/* ── Fix: Mencegah halaman geser saat modal (e-voucher) terbuka ── */
 body.modal-open {
-    overflow: hidden;           /* cegah scroll di belakang modal */
+    overflow: hidden;
     padding-right: 0 !important;
 }
 

@@ -9,7 +9,6 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['id', 'en'], true)) {
 }
 $lang = $_SESSION['lang'] ?? 'id';
 
-// Proses tambah/hapus favorit (?toggle=ID&back=URL)
 if (isset($_GET['toggle'])) {
     $toggle_id = (int)$_GET['toggle'];
     if ($toggle_id > 0) {
@@ -47,7 +46,6 @@ if (isset($_GET['toggle'])) {
     exit;
 }
 
-// Kamus teks ID / EN untuk favorit.php
 $t = [
     'page_title'  => $lang === 'en' ? 'My Favorite Hotels – bedly.' : 'Hotel Favorit Saya – bedly.',
     'title'       => $lang === 'en' ? 'My Favorite Hotels' : 'Hotel Favorit Saya',
@@ -68,7 +66,6 @@ $t = [
 $page_title = $t['page_title'];
 include 'navbar.php';
 
-// Ambil daftar ID favorit user saat ini
 $fav_ids = [];
 if (isset($_SESSION['user_id'])) {
     $uid = (int)$_SESSION['user_id'];
@@ -80,7 +77,6 @@ if (isset($_SESSION['user_id'])) {
     $fav_ids = array_map('intval', $_SESSION['guest_favorites'] ?? []);
 }
 
-// Ambil detail hotel berdasarkan daftar ID favorit
 $hotels = [];
 if (!empty($fav_ids)) {
     $ids_str = implode(',', $fav_ids);
